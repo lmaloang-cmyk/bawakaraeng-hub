@@ -177,7 +177,39 @@
     raf = requestAnimationFrame(frame);
   }
 
+  function isClassic() {
+    try { return localStorage.getItem('bwkVisualTheme') === 'classic'; } catch (e) { return false; }
+  }
+
+  window.toggleVisualTheme = function () {
+    var next = isClassic() ? 'tactical' : 'classic';
+    try { localStorage.setItem('bwkVisualTheme', next); } catch (e) { }
+    var link = document.getElementById('tacThemeCss');
+    if (link) link.disabled = (next === 'classic');
+    window.location.reload();
+  };
+
+  function injectThemeSwitcher() {
+    var host = document.getElementById('profil');
+    if (!host || document.getElementById('tacThemeSwitch')) return;
+    var box = document.createElement('button');
+    box.id = 'tacThemeSwitch';
+    box.type = 'button';
+    var classic = isClassic();
+    box.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid rgba(56,242,138,.4);background:rgba(9,16,21,.9);color:#e6f5ec;font:700 12px/1.3 ui-monospace,Consolas,monospace;cursor:pointer';
+    if (classic) {
+      box.style.background = '#ffffff';
+      box.style.color = '#141a2c';
+      box.style.borderColor = '#d8e0ee';
+    }
+    box.innerHTML = '<span>🎨 Tampilan UI</span><span>' + (classic ? 'Classic → Tactical' : 'Tactical 2027 → Classic') + '</span>';
+    box.onclick = window.toggleVisualTheme;
+    host.insertBefore(box, host.firstChild);
+  }
+
   function boot() {
+    injectThemeSwitcher();
+    if (isClassic()) return;
     upgradeActionIcons();
     initHeroFx();
   }
