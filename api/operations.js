@@ -3,10 +3,10 @@ import { bodyWithin, rateLimit, secureApi } from '../lib/security.js';
 import { clean, distance, isAdmin, requireUser, rest, validPoint } from '../lib/ops.js';
 
 // Radius pencarian SOS — penyaringan sos-nearby yang sesungguhnya terjadi DI SINI.
-// MODE TES: Infinity (tanpa batas) — semua SOS aktif dikirim ke semua perangkat.
-// SEBELUM LAUNCHING: ganti Infinity menjadi 20000 (20 km), atau set env SOS_RADIUS_M
-// di Vercel tanpa mengubah kode. Samakan dengan api/sos-push.js dan sos.js.
-const RADIUS = process.env.SOS_RADIUS_M ? Number(process.env.SOS_RADIUS_M) : Infinity;
+// Default produksi: 20000 (20 km). Bisa di-override via env SOS_RADIUS_M di Vercel
+// (mis. untuk mode tes). Samakan dengan api/sos-push.js dan sos.js.
+const _envRadius = Number(process.env.SOS_RADIUS_M);
+const RADIUS = (Number.isFinite(_envRadius) && _envRadius > 0) ? _envRadius : 20000;
 
 // Kolom client_id / plus_code / accuracy_m / altitude_m / battery_pct / profile
 // baru ada SETELAH supabase-sos-optimasi.sql dijalankan. Supaya penempatan kode
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
   // Penjaga kasar per IP hanya untuk menahan penyalahgunaan sebelum verifikasi token.
   if (!rateLimit(req, res, { prefix:'ops-ip', limit: 400, windowMs: 10*60_000 })) return;
 
-  const isPublicAction = action === 'sos-nearby' || action === 'permit-verify' || action === 'sos-report';
+  const isPublicAction = action === 'sos-nearby' || action === 'permit-verify';
   let user = null;
   if (!isPublicAction) {
     user = await requireUser(req, res, action === 'admin');
@@ -179,7 +179,14 @@ async function sosNearby(req,res) {
 
   const r=await restWithFallback(mk(COLS_NEW),mk(COLS_OLD));
   const rows=r.ok?await r.json():[];
-  const items=(Array.isArray(rows)?rows:[]).filter(x=>validPoint(Number(x.lat),Number(x.lng))&&distance(lat,lng,Number(x.lat),Number(x.lng))<=RADIUS);
+  const reqDev=clean(b.device,80), reqCid=clean(b.client_id,80);
+  const items=(Array.isArray(rows)?rows:[])
+    .filter(x=>validPoint(Number(x.lat),Number(x.lng))&&distance(lat,lng,Number(x.lat),Number(x.lng))<=RADIUS)
+    .map(x=>{
+      const mine=!!((reqDev&&x.device&&x.device===reqDev)||(reqCid&&x.client_id&&x.client_id===reqCid));
+      const { device, client_id, ...safe } = x;
+      return mine ? { ...safe, mine: true } : safe;
+    });
   return res.status(200).json({items});
 }
 

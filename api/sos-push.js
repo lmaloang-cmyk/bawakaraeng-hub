@@ -46,23 +46,24 @@ export default async function handler(req, res) {
   const createdAt = Date.parse(sos.created_at || '') || Date.now();
   const ageMin = Math.max(0, (Date.now() - createdAt) / 60_000);
   const wave = Math.min(WAVE_MAX, Math.floor(ageMin / WAVE_MINUTES) + 1);
+  let duplicateRisk = false;
   try {
     const claim = await fetch(SB_URL + '/rest/v1/sos_push_deliveries', {
       method: 'POST', headers: headers(key, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
       body: JSON.stringify({ sos_id: String(sos.id), wave }), signal: AbortSignal.timeout(8000)
     });
     if (claim.status === 409) return res.status(200).json({ sent: 0, wave, duplicate: true });
-    if (!claim.ok) return res.status(503).json({ error: 'Antidobel push belum siap', code: 'NO_CLAIM' });
-  } catch (e) { return res.status(502).json({ error: 'Server push tidak dapat dihubungi' }); }
+    if (!claim.ok) duplicateRisk = true; // fail-open: jangan batalkan push darurat
+  } catch (e) { duplicateRisk = true; }
 
   try { webpush.setVapidDetails(subject, vapidPublic, vapidPrivate); }
   catch (e) { return res.status(503).json({ error: 'Kunci VAPID tidak valid', code: 'BAD_VAPID' }); }
 
   // Radius gelombang push.
-  // MODE TES: Infinity (tanpa batas) — semua perangkat terdaftar menerima push SOS.
-  // SEBELUM LAUNCHING: ganti Infinity menjadi 20000 (20 km), atau set env SOS_RADIUS_M.
+  // Default produksi: 20000 (20 km). Bisa di-override via env SOS_RADIUS_M di Vercel.
   // Samakan dengan api/operations.js dan sos.js.
-  const RADIUS = process.env.SOS_RADIUS_M ? Number(process.env.SOS_RADIUS_M) : Infinity, lat = Number(sos.lat), lng = Number(sos.lng);
+  const _envRadius = Number(process.env.SOS_RADIUS_M);
+  const RADIUS = (Number.isFinite(_envRadius) && _envRadius > 0) ? _envRadius : 20000, lat = Number(sos.lat), lng = Number(sos.lng);
   // Koordinat basi lebih berbahaya daripada koordinat kosong: perangkat yang mendaftar
   // di kota lalu naik gunung akan tersaring keluar radius dan alarmnya tidak berbunyi.
   const STALE_MS = 3 * 24 * 3600_000;
@@ -153,5 +154,5 @@ export default async function handler(req, res) {
   }));
   // Balasan menyertakan jumlah gagal + penyebab terakhir supaya masalah VAPID / gateway
   // tidak lagi tak terlihat (dulu semua error selain 404/410 dibuang diam-diam).
-  return res.status(200).json({ sent, failed, total: targets.length, wave, error: lastError || undefined });
+  return res.status(200).json({ sent, failed, total: targets.length, wave, ...(duplicateRisk ? { duplicateRisk: true } : {}), error: lastError || undefined });
 }
