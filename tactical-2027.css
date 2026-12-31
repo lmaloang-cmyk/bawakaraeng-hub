@@ -469,16 +469,17 @@ header {
 .tac-brk.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
 .tac-wx-pill {
   position: absolute;
-  left: 12px;
-  bottom: 10px;
+  left: 14px;
+  top: 46px;
+  bottom: auto;
   font-family: var(--tac-mono);
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--tac-green);
-  background: rgba(5, 11, 14, 0.78);
-  border: 1px solid rgba(56, 242, 138, 0.38);
-  padding: 2px 7px;
+  background: rgba(5, 11, 14, 0.84);
+  border: 1px solid rgba(56, 242, 138, 0.42);
+  padding: 3px 8px;
   border-radius: 3px;
 }
 .tac-wx-pill[data-mode="storm"] {
@@ -552,6 +553,8 @@ header {
 .home-action small {
   font-family: var(--tac-mono) !important;
   color: var(--tac-sub) !important;
+  padding-right: 22px !important;
+  line-height: 1.3 !important;
 }
 .home-action.ptt {
   border-color: var(--tac-green) !important;
@@ -602,5 +605,41 @@ header {
 .catbtn.on {
   border-color: var(--tac-green) !important;
   box-shadow: 0 0 14px rgba(56, 242, 138, 0.24) !important;
+}
+
+/* Pixel-perfect polish hasil screenshot: chips hero, FAB melayang, Dukung, & link foto */
+.hx-greet .hc,
+#heroRoleChip,
+#myAltChip {
+  background: rgba(6, 14, 18, 0.86) !important;
+  border: 1px solid rgba(56, 242, 138, 0.42) !important;
+  color: #e4f7ec !important;
+  border-radius: 4px !important;
+  font-family: var(--tac-mono) !important;
+}
+.support-fab {
+  background: linear-gradient(145deg, #103224, #081b13) !important;
+  border: 2px solid var(--tac-green) !important;
+  box-shadow: 0 0 0 4px #070b0f, 0 0 22px rgba(56, 242, 138, 0.35) !important;
+}
+.support-fab small {
+  font-family: var(--tac-mono) !important;
+  color: var(--tac-green) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+}
+.admin-fab,
+#chatFab {
+  background: linear-gradient(145deg, #0f241f, #081210) !important;
+  border: 1.5px solid var(--tac-green) !important;
+  color: var(--tac-green) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 16px rgba(56, 242, 138, 0.28) !important;
+}
+.rcard a,
+.rcard .photo-link,
+.rcard span[style*="2b6fff"],
+.rcard [style*="color:#2b6fff"],
+.rcard [style*="color: #2b6fff"] {
+  color: var(--tac-green) !important;
 }
 

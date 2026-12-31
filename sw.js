@@ -1,4 +1,4 @@
-const CACHE='bwk-v101-sf-hud';
+const CACHE='bwk-v102-sf-polish';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/tactical-2027.css','/tactical-hud-fx.js','/manifest.json','/rc-logo.webp',
