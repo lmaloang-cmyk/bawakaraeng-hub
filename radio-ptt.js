@@ -241,18 +241,35 @@ function startScan(videoEl, onResult, onError) {
   var stopped = false, stream = null, iv = null;
   function stop() { stopped = true; if (iv) clearInterval(iv); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); }
   S.scanStop = stop;
-  if (!window.BarcodeDetector) { if (onError) onError('no-bd'); return stop; }
+  var hasNative = !!window.BarcodeDetector;
+  var hasJsQr = typeof window.jsQR === 'function';
+  if (!hasNative && !hasJsQr) { if (onError) onError('no-bd'); return stop; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (onError) onError('cam-unavailable'); return stop; }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
     .then(function (s) {
-      stream = s; videoEl.srcObject = s; videoEl.play().catch(function () { });
-      var bd = new BarcodeDetector({ formats: ['qr_code'] });
+      stream = s; videoEl.srcObject = s; videoEl.setAttribute('playsinline', ''); videoEl.play().catch(function () { });
+      var bd = hasNative ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+      var cvs = (!bd && hasJsQr) ? document.createElement('canvas') : null;
+      var ctx = cvs ? cvs.getContext('2d', { willReadFrequently: true }) : null;
       iv = setInterval(async function () {
         if (stopped) return;
         try {
-          var codes = await bd.detect(videoEl);
-          if (codes && codes.length) { stop(); onResult(codes[0].rawValue); }
+          if (bd) {
+            var codes = await bd.detect(videoEl);
+            if (codes && codes.length) { stop(); onResult(codes[0].rawValue); }
+          } else if (ctx && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+            var scale = Math.min(1, 640 / videoEl.videoWidth);
+            var w = Math.max(1, Math.round(videoEl.videoWidth * scale));
+            var h = Math.max(1, Math.round(videoEl.videoHeight * scale));
+            if (cvs.width !== w) cvs.width = w;
+            if (cvs.height !== h) cvs.height = h;
+            ctx.drawImage(videoEl, 0, 0, w, h);
+            var img = ctx.getImageData(0, 0, w, h);
+            var qr = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+            if (qr && qr.data) { stop(); onResult(qr.data); }
+          }
         } catch (e) { }
-      }, 400);
+      }, 350);
     })
     .catch(function (e) { if (onError) onError('cam-' + (e && e.name || 'err')); });
   return stop;

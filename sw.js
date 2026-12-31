@@ -1,4 +1,4 @@
-const CACHE='bwk-v91-bugfix';
+const CACHE='bwk-v92-qr-fallback';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
@@ -19,6 +19,7 @@ const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
   '/peta-data.js',
 // Radio PTT offline (walkie-talkie WebRTC via hotspot, pairing QR)
   '/radio.html',
+  '/jsqr.min.js',
   '/radio-qr.js',
   '/radio-ptt.js',
   '/leaflet.js',
