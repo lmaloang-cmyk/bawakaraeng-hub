@@ -1,4 +1,4 @@
-const CACHE='bwk-v94-ptt-ux';
+const CACHE='bwk-v95-pmtiles';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
@@ -23,6 +23,7 @@ const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
   '/radio-qr.js',
   '/radio-ptt.js',
   '/leaflet.js',
+  '/protomaps-leaflet.js',
   '/leaflet.css',
   // Halaman tim & transparansi
   '/tim.html'];
