@@ -126,6 +126,14 @@ function watchPc(pc, slot) {
     var st = pc.connectionState;
     S.members[slot] = { state: st };
     if (st === 'connected') { log('Slot ' + slot + ' tersambung'); }
+    if (st === 'failed' || st === 'closed') {
+      if (S.pcs[slot] === pc) {
+        try { pc.close(); } catch (e) { }
+        delete S.pcs[slot];
+        if (S.remoteSrcs[slot]) { try { S.remoteSrcs[slot].disconnect(); } catch (e) { } delete S.remoteSrcs[slot]; }
+        if (S.mixDests[slot]) { try { S.mixDests[slot].disconnect(); } catch (e) { } delete S.mixDests[slot]; }
+      }
+    }
     emit('peer', { slot: slot, state: st });
   };
   pc.onicecandidateerror = function () { };

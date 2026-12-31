@@ -139,11 +139,9 @@ async function updateTrackingMessage(req, res, user) {
   if (!allowed.has(status)) return res.status(400).json({ error: 'Status tidak valid' });
   if (!message && status) return res.status(400).json({ error: 'Pesan tidak boleh kosong' });
   try {
-    const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/tracking_sessions?id=eq.${sessionId}&created_by=eq.${user.id}&active=eq.true`, {
+    const r = await rest(`tracking_sessions?id=eq.${encodeURIComponent(sessionId)}&created_by=eq.${encodeURIComponent(user.id)}&active=eq.true`, {
       method: 'PATCH',
       headers: {
-        'apikey': process.env.SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${process.env.SUPABASE_SERVICE_ROLE}`,
         'Content-Type': 'application/json',
         'Prefer': 'return=representation'
       },

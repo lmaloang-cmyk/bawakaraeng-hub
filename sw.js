@@ -1,4 +1,4 @@
-const CACHE='bwk-v90-radio-ptt';
+const CACHE='bwk-v91-bugfix';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
@@ -24,10 +24,10 @@ const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
   '/leaflet.js',
   '/leaflet.css',
   // Halaman tim & transparansi
-  '/tim.html',
-  // Hotspot tile satelit (area Basecamp Lembanna + Puncak Bawakaraeng, zoom 15).
-  // 8 tile × ~20KB = ~160KB pre-cache. Pendaki langsung punya map Lembanna + puncak
-  // tanpa harus download manual. Tile tambahan di-fetch saat runtime via cache-first.
+  '/tim.html'];
+// Hotspot tile satelit (area Basecamp Lembanna + Puncak Bawakaraeng, zoom 15).
+// Dipisah dari ASSETS agar kegagalan jaringan eksternal tidak menggagalkan pre-cache shell lokal.
+const PRECACHE_TILES=[
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/13105/16383',
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/13106/16383',
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/13105/16384',
@@ -38,7 +38,11 @@ const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/13102/16387'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS).catch(function(){});}));
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return c.addAll(ASSETS).catch(function(){}).then(function(){
+      return Promise.allSettled(PRECACHE_TILES.map(function(u){return c.add(u).catch(function(){});}));
+    });
+  }));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){if(k!==CACHE)return caches.delete(k);}));}));
@@ -48,6 +52,17 @@ self.addEventListener('fetch',function(e){
   const req=e.request;
   if(req.method!=='GET')return;
   const url=new URL(req.url);
+  // Layani tile ArcGIS yang sudah di-precache secara cache-first (untuk peta offline).
+  if(url.origin==='https://server.arcgisonline.com'&&PRECACHE_TILES.indexOf(req.url)!==-1){
+    e.respondWith(caches.match(req).then(function(hit){
+      if(hit)return hit;
+      return fetch(req).then(function(res){
+        if(res&&res.status===200){const copy=res.clone();caches.open(CACHE).then(function(c){c.put(req,copy);});}
+        return res;
+      });
+    }));
+    return;
+  }
   // Live data and third-party requests must stay fresh and are never cached.
   if(url.origin!==location.origin || url.pathname.indexOf('/api/')===0)return;
   if(req.mode==='navigate'){
