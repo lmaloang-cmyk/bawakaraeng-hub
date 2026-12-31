@@ -295,3 +295,108 @@ body#radioBody, body .wrap .card.hero {
   color: var(--tac-green) !important;
   border-radius: 6px !important;
 }
+
+/* Perbaikan kontras hasil audit mendalam (elemen hardcoded light-mode) */
+.tab.on {
+  background: rgba(56, 242, 138, 0.14) !important;
+  color: var(--tac-green) !important;
+  border-radius: 8px !important;
+}
+.seg {
+  background: #080d12 !important;
+  border: 1px solid var(--tac-line) !important;
+}
+.seg button {
+  color: var(--tac-sub) !important;
+}
+.seg button.on {
+  background: var(--tac-panel-2) !important;
+  color: var(--tac-green) !important;
+  border: 1px solid var(--tac-line-strong) !important;
+}
+.node .lbl {
+  background: var(--tac-panel-2) !important;
+  color: var(--tac-ink) !important;
+  border: 1px solid var(--tac-line) !important;
+}
+.routeopt.on {
+  background: rgba(56, 242, 138, 0.12) !important;
+  border-color: var(--tac-green) !important;
+}
+label.fld {
+  color: var(--tac-green) !important;
+  font-family: var(--tac-mono) !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.catopt {
+  color: var(--tac-ink) !important;
+  background: var(--tac-panel) !important;
+  border: 1px solid var(--tac-line) !important;
+  border-radius: 10px !important;
+}
+.catopt.on {
+  border-color: var(--tac-green) !important;
+  background: rgba(56, 242, 138, 0.12) !important;
+  color: #f0fff5 !important;
+}
+.liveinfo b {
+  color: #f0fff5 !important;
+}
+.tier button,
+.fld input,
+.fld select {
+  background: #080d12 !important;
+  color: var(--tac-ink) !important;
+  border: 1px solid var(--tac-line) !important;
+}
+.tier button.on {
+  border-color: var(--tac-green) !important;
+  color: var(--tac-green) !important;
+  background: rgba(56, 242, 138, 0.12) !important;
+}
+.gps button {
+  background: rgba(56, 242, 138, 0.12) !important;
+  color: var(--tac-green) !important;
+  border: 1px solid var(--tac-line-strong) !important;
+}
+.lens-action {
+  background: rgba(56, 242, 138, 0.16) !important;
+  color: var(--tac-green) !important;
+  border: 1px solid var(--tac-green) !important;
+}
+/* radio.html header & tag dark tactical override */
+header {
+  background: linear-gradient(180deg, #0f1820, #080d12) !important;
+  border-bottom: 1px solid var(--tac-line-strong) !important;
+}
+.back {
+  background: rgba(56, 242, 138, 0.1) !important;
+  border-color: var(--tac-line-strong) !important;
+  color: var(--tac-green) !important;
+  font-family: var(--tac-mono) !important;
+}
+.tag.rec {
+  background: rgba(56, 242, 138, 0.14) !important;
+  color: var(--tac-green) !important;
+}
+.tag.oss {
+  background: rgba(88, 178, 255, 0.14) !important;
+  color: #7cc4ff !important;
+}
+.btn.warn {
+  background: rgba(255, 46, 76, 0.16) !important;
+  color: #ff99a8 !important;
+  border-color: rgba(255, 46, 76, 0.45) !important;
+}
+.btn.pri {
+  background: linear-gradient(135deg, #164f33, #0e3322) !important;
+  border: 1px solid var(--tac-green) !important;
+  color: #ecfff3 !important;
+}
+.btn.sec {
+  background: var(--tac-panel-2) !important;
+  border: 1px solid var(--tac-line) !important;
+  color: var(--tac-ink) !important;
+}
+

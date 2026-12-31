@@ -1,4 +1,4 @@
-const CACHE='bwk-v98-tactical-2027';
+const CACHE='bwk-v99-tactical-fix';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/tactical-2027.css','/manifest.json','/rc-logo.webp',
