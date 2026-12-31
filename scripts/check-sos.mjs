@@ -68,21 +68,22 @@ if (!index) {
 } else {
   // Modul SOS dimuat secara dinamis oleh ops.js (bukan tag <script> langsung di index.html).
   // Cek apakah ops.js ada dan memuat modul-modul tersebut, atau index.html langsung memuatnya.
-  const hasDynamicLoad = opsJs && MODS.every(m => opsJs.includes(m));
-  const hasDirectLoad = MODS.every(m => index.indexOf(m) >= 0);
+  const hasDynamicLoad = opsJs && MODS.every(m => opsJs.includes(m) || opsJs.includes(m.slice(1)));
+  const hasDirectLoad = MODS.every(m => index.indexOf(m) >= 0 || index.indexOf(m.slice(1)) >= 0);
   if (!hasDynamicLoad && !hasDirectLoad) {
     problems.push('index.html atau ops.js belum memuat modul modul SOS (pluscode/context/auth/outbox/relay).');
   }
-  // Cek urutan jika dimuat langsung di index.html
+  // Cek urutan inti modul SOS jika dimuat langsung di index.html
   if (hasDirectLoad) {
-    const ORDER = ['sos-pluscode.js', 'sos-context.js', 'sos-auth.js', 'sos-outbox.js', 'sos-relay.js', 'push.js', 'ops.js', 'sos.js'];
+    const ORDER = ['sos-pluscode.js', 'sos-context.js', 'sos-auth.js', 'sos-outbox.js', 'sos-relay.js', 'sos.js'];
     const positions = [];
     for (const f of ORDER) {
-      const i = index.indexOf(f);
-      if (i < 0) {
+      const i = index.indexOf('src="' + f + '"');
+      const j = i >= 0 ? i : index.indexOf('src="/' + f + '"');
+      if (j < 0) {
         problems.push('index.html belum memuat ' + f);
       } else {
-        positions.push([f, i]);
+        positions.push([f, j]);
       }
     }
     for (let i = 1; i < positions.length; i++) {

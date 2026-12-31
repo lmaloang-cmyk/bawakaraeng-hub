@@ -2,10 +2,9 @@
    Butuh: kunci VAPID publik (di bawah) + env VAPID_PRIVATE di server, tabel push_subscriptions
    di Supabase (jalankan supabase-push.sql), dan endpoint /api/sos-push. */
 (function(){
-  // Nilai hardcoded ini HANYA dipakai bila server /api/push-subscribe tidak bisa dihubungi
-  // setelah dua percobaan. Nilai AKTIF diambil dari server (lihat _serverKey() di bawah).
-  // Pastikan nilai ini sama persis dengan env VAPID_PUBLIC di Vercel bila perlu rotasi kunci.
-  var VAPID_PUBLIC='BNqs6g7alS1MYpCgK4wgLHadQXtcAF6hGfOKm6x3hVT2cUhI1P4GuZwDKI2KbFaS-tGuyP1u7305B3nY_yI8qoM';
+  // Kunci VAPID publik selalu diambil dari server (/api/push-subscribe GET)
+  // dan di-cache di localStorage agar rotasi kunci di Vercel langsung aktif tanpa edit kode.
+  var VAPID_CACHE_KEY='bwkVapidPub';
   var SUPPORTED=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
 
   function _dev(){try{var d=localStorage.getItem('bwkDev');if(!d){d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('bwkDev',d);}return d;}catch(e){return 'd0';}}
@@ -57,7 +56,8 @@
   // 4. Catat sumber kunci di window._pushKeySource untuk debugging (lihat di DevTools).
   //
   // Nilai di bawah hanya sebagai last-resort — harus sama persis dengan VAPID_PUBLIC di Vercel.
-  var VAPID_PUBLIC_FALLBACK='BNqs6g7alS1MYpCgK4wgLHadQXtcAF6hGfOKm6x3hVT2cUhI1P4GuZwDKI2KbFaS-tGuyP1u7305B3nY_yI8qoM';
+  function _readCachedKey(){try{var k=localStorage.getItem(VAPID_CACHE_KEY)||'';return k.length>20?k:null;}catch(e){return null;}}
+  function _saveCachedKey(k){try{if(k&&k.length>20)localStorage.setItem(VAPID_CACHE_KEY,k);}catch(e){}}
   var _srvKey=null;
   function _serverKey(){
     if(_srvKey)return Promise.resolve(_srvKey);
@@ -68,24 +68,23 @@
           var k=d&&d.key?String(d.key):null;
           if(k&&k.length>20){
             _srvKey=k;
+            _saveCachedKey(k);
             window._pushKeySource='server';
             return _srvKey;
           }
-          // Server merespons tapi tidak punya key — berarti VAPID_PUBLIC env kosong.
-          // Jatuh ke fallback dan tandai sebagai peringatan.
-          _srvKey=VAPID_PUBLIC_FALLBACK;
-          window._pushKeySource='fallback-no-env';
-          console.warn('[push] VAPID_PUBLIC belum diset di server, memakai nilai hardcoded. Isi env lalu redeploy.');
+          var ck=_readCachedKey();
+          _srvKey=ck;
+          window._pushKeySource=ck?'cache-no-env':'missing-env';
+          console.warn('[push] VAPID_PUBLIC belum diset di server.');
           return _srvKey;
         })
         .catch(function(e){
           if(!retry){
-            // Satu retry setelah 5 detik untuk mengatasi cold-start Vercel.
             return new Promise(function(res){setTimeout(res,5000);}).then(function(){return attempt(true);});
           }
-          // Kedua percobaan gagal — offline atau server error. Pakai fallback.
-          _srvKey=VAPID_PUBLIC_FALLBACK;
-          window._pushKeySource='fallback-network-error';
+          var ck=_readCachedKey();
+          _srvKey=ck;
+          window._pushKeySource=ck?'cache-network-error':'unavailable';
           return _srvKey;
         });
     }
@@ -107,6 +106,7 @@
     if(!SUPPORTED)return Promise.resolve(null);
     return Promise.all([navigator.serviceWorker.ready,_serverKey()]).then(function(a){
       var reg=a[0],key=a[1];
+      if(!key)return null;
       return reg.pushManager.getSubscription().then(function(existing){
         if(existing&&_sameKey(existing,key))return existing;
         var next=function(){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_b64(key)});};

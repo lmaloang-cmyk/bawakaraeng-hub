@@ -133,9 +133,6 @@
     if(a.mine===true)return true;
     if(a.device&&a.device===_devId())return true;
     if(a.id!=null&&_myIds().map(String).indexOf(String(a.id))>=0)return true;
-    if(a.lat!=null&&a.lng!=null){var sigs=_mySigs();var t=a.created_at?Date.parse(a.created_at):Date.now();
-      for(var i=0;i<sigs.length;i++){var s=sigs[i];
-        if(s&&s.name&&a.name===s.name&&_dist(+a.lat,+a.lng,s.lat,s.lng)<=60&&Math.abs(t-s.t)<=35*60000)return true;}}
   }catch(e){}return false;}
 
   // --- SOS yang sudah ditangani (permanen 3 jam) vs sekadar dibisukan (10 menit) ---
