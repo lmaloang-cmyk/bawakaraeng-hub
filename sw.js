@@ -1,4 +1,4 @@
-const CACHE='bwk-v96-pmtiles-bundled';
+const CACHE='bwk-v97-pmtiles-ui';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
