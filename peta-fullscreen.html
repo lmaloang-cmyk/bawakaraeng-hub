@@ -24,8 +24,26 @@
   #ttl{flex:1;min-width:0;text-align:center}
   #ttl b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #ttl small{display:block;font-size:10.5px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #locBtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
-  #locBtn:active{transform:scale(.95)}
+  #locBtn,#cmpBtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:800;cursor:pointer;padding:0 8px;gap:4px}
+  #locBtn:active,#cmpBtn:active{transform:scale(.95)}
+  #cmpBtn.on{background:rgba(46,204,113,.25);border-color:#2ecc71}
+  #cmpNeedle{display:inline-block;transition:transform .12s linear}
+  #cmpDeg{font-size:10.5px;font-weight:800;display:none}
+  #cmpBtn.on #cmpDeg{display:inline}
+  @media (prefers-reduced-motion:reduce){#cmpNeedle{transition:none}}
+  /* Profil Elevasi collapsible (zero-dependency SVG untuk layar HP) */
+  #elevToggle{position:fixed;right:10px;bottom:calc(36px + env(safe-area-inset-bottom,0px));z-index:1150;display:none;align-items:center;gap:6px;background:rgba(16,36,61,.95);color:#fff;border:1px solid rgba(120,180,255,.3);border-radius:999px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  #elevSheet{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:rgba(12,26,46,.97);color:#eaf2ff;border-top:1px solid rgba(120,180,255,.28);border-radius:18px 18px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 28px rgba(0,0,0,.45);transform:translateY(105%);transition:transform .25s ease;max-height:42vh;display:flex;flex-direction:column}
+  #elevSheet.open{transform:translateY(0)}
+  @media (prefers-reduced-motion:reduce){#elevSheet{transition:none}}
+  #elevHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  #elevHead b{font-size:12.5px}
+  #elevHead small{font-size:11px;opacity:.78;display:block}
+  #elevClose{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:8px;width:32px;height:32px;font-size:14px;font-weight:800;cursor:pointer}
+  #elevSvgWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #elevSvgWrap svg{display:block;width:100%;min-width:340px;height:132px}
+  .elev-pt{cursor:pointer}
+  #elevPick{font-size:11.5px;margin-top:4px;min-height:18px;color:#cfe2ff}
   #map{flex:1 1 auto;min-height:0;background:#0b1a2e;z-index:1}
   /* Chip info bawah (legenda jalur / status penyimpanan offline) */
   #chip{position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1100;background:rgba(16,36,61,.93);color:#eaf2ff;font-size:11.5px;font-weight:600;padding:8px 12px;border-radius:10px;max-width:78vw;line-height:1.5;pointer-events:none;border:1px solid rgba(120,180,255,.22)}
@@ -54,10 +72,20 @@
 <header id="topbar">
   <button id="escBtn" type="button" onclick="goBack()">✕ <kbd>ESC</kbd> <span class="lbl-full">Kembali ke Pintu Angin</span></button>
   <div id="ttl"><b id="fsTitle">Peta</b><small id="fsSub">Pintu Angin · Gunung Bawakaraeng</small></div>
+  <button id="cmpBtn" type="button" title="Kompas HP" aria-pressed="false" onclick="fsToggleCompass()"><span id="cmpNeedle">🧭</span><span id="cmpDeg">—</span></button>
   <button id="locBtn" type="button" title="Tunjukkan lokasi saya" onclick="fsLocate()">📍</button>
 </header>
 <div id="map"></div>
 <div id="chip" style="display:none"></div>
+<button id="elevToggle" type="button" aria-expanded="false" onclick="fsToggleElev()">📈 Profil Elevasi</button>
+<section id="elevSheet" aria-label="Profil Elevasi Jalur">
+  <div id="elevHead">
+    <div><b>📈 Profil Elevasi Lembanna → Puncak</b><small>Ketuk titik pos untuk melompat di peta</small></div>
+    <button id="elevClose" type="button" aria-label="Tutup profil elevasi" onclick="fsToggleElev(false)">✕</button>
+  </div>
+  <div id="elevSvgWrap"></div>
+  <div id="elevPick">1.514 mdpl → 2.830 mdpl (+1.316 m)</div>
+</section>
 <div id="toast"></div>
 <script src="leaflet.js"></script>
 <script src="peta-data.js"></script>
@@ -122,12 +150,14 @@ if(MODE==='jalur'){
 
   var pts=jalurPos.map(function(p){return _jc(p.f);});
   L.polyline(pts,{color:'#ff2d55',weight:3.5,dashArray:'7 6',lineCap:'round'}).addTo(map);
+  var _posMarkers=[];
 
-  jalurPos.forEach(function(p){
+  jalurPos.forEach(function(p,idx){
     var c=_jc(p.f);
-    L.circleMarker(c,{radius:9,color:'#fff',weight:2,fillColor:_jzc[p.st],fillOpacity:1}).addTo(map)
+    var mk=L.circleMarker(c,{radius:9,color:'#fff',weight:2,fillColor:_jzc[p.st],fillOpacity:1}).addTo(map)
       .bindTooltip(p.n+' · '+p.el+' m',{direction:'top'})
       .bindPopup('<div class="fspop"><span class="pill" style="background:'+_jzc[p.st]+'22;color:'+_jzc[p.st]+'">● '+_jzt[p.st]+'</span><br/><b>'+p.n+'</b><div class="meta">🏔️ '+p.el+' m · '+c[0].toFixed(4)+', '+c[1].toFixed(4)+'</div><div class="desc">'+p.d+'</div></div>');
+    _posMarkers[idx]=mk;
   });
   waterPos.forEach(function(w){
     var c=_jc(w.f);
@@ -147,6 +177,46 @@ if(MODE==='jalur'){
   map.fitBounds(pts,{padding:[36,36]});
   chip.style.display='block';
   chip.innerHTML='<span class="lg"><i style="background:#08a35f"></i>Aman</span><span class="lg"><i style="background:#d5803b"></i>Waspada</span><span class="lg"><i style="background:#ff2d55"></i>Bahaya</span><br/>💧 sumber air · 📶 perkiraan sinyal HP';
+  /* Bangun profil elevasi SVG ringan dari data jalurPos */
+  (function buildElev(){
+    var btn=document.getElementById('elevToggle');
+    var wrap=document.getElementById('elevSvgWrap');
+    var pick=document.getElementById('elevPick');
+    if(!btn||!wrap||!jalurPos.length)return;
+    btn.style.display='inline-flex';
+    var W=520,H=132,PL=34,PR=16,PT=16,PB=24;
+    var minE=1450,maxE=2900;
+    function xOf(f){return PL+f*(W-PL-PR);}
+    function yOf(el){return PT+(1-(el-minE)/(maxE-minE))*(H-PT-PB);}
+    var linePts=jalurPos.map(function(p){return xOf(p.f).toFixed(1)+','+yOf(p.el).toFixed(1);}).join(' ');
+    var areaPts=xOf(0).toFixed(1)+','+(H-PB)+' '+linePts+' '+xOf(1).toFixed(1)+','+(H-PB);
+    var grid=[1500,2000,2500].map(function(g){
+      var y=yOf(g).toFixed(1);
+      return '<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="rgba(255,255,255,.14)" stroke-dasharray="3 3"/><text x="'+(PL-5)+'" y="'+(+y+3)+'" fill="rgba(234,242,255,.65)" font-size="9" text-anchor="end">'+g+'</text>';
+    }).join('');
+    var dots=jalurPos.map(function(p,i){
+      var cx=xOf(p.f).toFixed(1),cy=yOf(p.el).toFixed(1),col=_jzc[p.st]||'#08a35f';
+      var lbl=(i===0)?'Start':(i===jalurPos.length-1)?'Puncak':(p.n.indexOf('Pos ')===0?p.n:'');
+      var tx=lbl?'<text x="'+cx+'" y="'+(H-8)+'" fill="rgba(234,242,255,.82)" font-size="9" text-anchor="'+(i===0?'start':(i===jalurPos.length-1?'end':'middle'))+'">'+lbl+'</text>':'';
+      return '<g class="elev-pt" data-i="'+i+'"><circle cx="'+cx+'" cy="'+cy+'" r="11" fill="transparent"/><circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+col+'" stroke="#fff" stroke-width="1.6"/>'+tx+'</g>';
+    }).join('');
+    wrap.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik elevasi jalur Lembanna ke Puncak Bawakaraeng">'
+      +'<defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff2d55" stop-opacity=".45"/><stop offset="100%" stop-color="#08a35f" stop-opacity=".08"/></linearGradient></defs>'
+      +grid
+      +'<polygon points="'+areaPts+'" fill="url(#eg)"/>'
+      +'<polyline points="'+linePts+'" fill="none" stroke="#ff7a92" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'
+      +dots+'</svg>';
+    wrap.addEventListener('click',function(ev){
+      var g=ev.target&&ev.target.closest?ev.target.closest('.elev-pt'):null;
+      if(!g)return;
+      var i=+g.getAttribute('data-i'),p=jalurPos[i],mk=_posMarkers[i];
+      if(!p||!mk)return;
+      var c=_jc(p.f);
+      map.setView(c,Math.max(map.getZoom(),14),{animate:true});
+      mk.openPopup();
+      if(pick)pick.textContent=p.n+' · '+p.el+' mdpl ('+_jzt[p.st]+')';
+    });
+  })();
 
 }else{
   /* ===== Mode Peta Offline (OSM/topo/sat + simpan area + upload + reset) ===== */
@@ -187,6 +257,51 @@ if(MODE==='jalur'){
     chip.innerHTML='💾 Tile & file peta offline tersimpan di perangkat ini.';
   }
 }
+
+/* Toggle panel profil elevasi */
+window.fsToggleElev=function(force){
+  var sh=document.getElementById('elevSheet'),btn=document.getElementById('elevToggle');
+  if(!sh||!btn)return;
+  var open=(typeof force==='boolean')?force:!sh.classList.contains('open');
+  sh.classList.toggle('open',open);
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  btn.style.display=open?'none':'inline-flex';
+};
+
+/* Kompas live HP via DeviceOrientationEvent (termasuk izin iOS 13+) */
+var _cmpOn=false;
+var _DIRS=['U','TL','T','TG','S','BD','B','BL'];
+function _onOrient(e){
+  var h=(typeof e.webkitCompassHeading==='number')?e.webkitCompassHeading:(typeof e.alpha==='number'?(360-e.alpha)%360:null);
+  if(h==null||!isFinite(h))return;
+  var deg=Math.round((h%360+360)%360);
+  var dir=_DIRS[Math.round(deg/45)%8];
+  var nd=document.getElementById('cmpNeedle'),dg=document.getElementById('cmpDeg');
+  if(nd)nd.style.transform='rotate('+(-deg)+'deg)';
+  if(dg)dg.textContent=deg+'° '+dir;
+}
+window.fsToggleCompass=function(){
+  var btn=document.getElementById('cmpBtn');
+  if(_cmpOn){
+    window.removeEventListener('deviceorientationabsolute',_onOrient,true);
+    window.removeEventListener('deviceorientation',_onOrient,true);
+    _cmpOn=false;if(btn){btn.classList.remove('on');btn.setAttribute('aria-pressed','false');}
+    var nd=document.getElementById('cmpNeedle');if(nd)nd.style.transform='';
+    return;
+  }
+  function start(){
+    if(!('DeviceOrientationEvent' in window)){window.toast('Kompas tidak tersedia di perangkat ini','err');return;}
+    window.addEventListener('deviceorientationabsolute',_onOrient,true);
+    window.addEventListener('deviceorientation',_onOrient,true);
+    _cmpOn=true;if(btn){btn.classList.add('on');btn.setAttribute('aria-pressed','true');}
+    window.toast('Kompas aktif — gerakkan HP membentuk angka 8 bila kurang akurat','ok');
+  }
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(function(st){
+      if(st==='granted')start();else window.toast('Izin sensor kompas ditolak','err');
+    }).catch(function(){window.toast('Izin kompas gagal diminta','err');});
+  }else start();
+};
 
 setTimeout(function(){try{map.invalidateSize();}catch(e){}},150);
 window.addEventListener('resize',function(){try{map.invalidateSize();}catch(e){}});
