@@ -15,6 +15,14 @@
       ]
     },
     {
+      "source": "/maps/(.*).pmtiles",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" },
+        { "key": "Cache-Control", "value": "public, max-age=604800" },
+        { "key": "Accept-Ranges", "value": "bytes" }
+      ]
+    },
+    {
       "source": "/assetlinks.json",
       "headers": [{ "key": "Content-Type", "value": "application/json" }]
     },

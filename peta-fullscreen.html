@@ -234,9 +234,9 @@ if(MODE==='jalur'){
   /* Sumber PMTiles opsional (1 file peta offline tanpa batas / bebas blokir 403):
      Isi DEFAULT_PMTILES_URL setelah bawakaraeng.pmtiles di-upload ke Supabase Storage / R2,
      atau uji langsung lewat query ?pmtiles=https://.../bawakaraeng.pmtiles */
-  var DEFAULT_PMTILES_URL='';
+  var DEFAULT_PMTILES_URL='/maps/bawakaraeng.pmtiles';
   var pmtUrl=(params.get('pmtiles')||window.BWK_PMTILES_URL||(function(){try{return localStorage.getItem('bwkPmtilesUrl')||'';}catch(e){return '';}})()||DEFAULT_PMTILES_URL).trim();
-  if(pmtUrl&&/^https?:\/\//i.test(pmtUrl)&&window.protomapsL&&window.protomapsL.leafletLayer){
+  if(pmtUrl&&/^(\/|https?:\/\/)/i.test(pmtUrl)&&window.protomapsL&&window.protomapsL.leafletLayer){
     try{
       var pmtLayer=window.protomapsL.leafletLayer({url:pmtUrl,flavor:'light',attribution:'\u00a9 Protomaps \u00a9 OpenStreetMap'});
       baseLayers['PMTiles (Offline)']=pmtLayer;
