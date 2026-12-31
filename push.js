@@ -121,6 +121,7 @@
 
   // Dipanggil ops.js sebelum mengirim SOS, dan setiap aplikasi kembali ke depan.
   window._sosRefreshPush=function(force){
+    try{if(typeof window._refreshBellBadge==='function')window._refreshBellBadge();}catch(e){}
     try{if(!SUPPORTED||Notification.permission!=='granted')return Promise.resolve(null);}catch(e){return Promise.resolve(null);}
     return _subscribe(!!force);
   };

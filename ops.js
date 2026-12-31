@@ -320,7 +320,13 @@
   // FIX: sos-nearby adalah endpoint PUBLIK di server. Jangan lewat api() yang
   // mewajibkan token — kalau sesi belum siap, pemantauan alarm mati total.
   window._opsNearby=function(lat,lng){
-    return fetch('/api/operations?action=sos-nearby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:lat,lng:lng})}).then(function(r){
+    var dev='',cid='';
+    try{dev=localStorage.getItem('bwkDev')||'';}catch(e){}
+    try{var act=JSON.parse(localStorage.getItem(ACTIVE_KEY)||'null');if(act&&act.client_id)cid=String(act.client_id);}catch(e){}
+    var body={lat:lat,lng:lng};
+    if(dev)body.device=dev;
+    if(cid)body.client_id=cid;
+    return fetch('/api/operations?action=sos-nearby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){
       var ra=Number(r.headers&&r.headers.get?r.headers.get('Retry-After'):0)||0;
       return r.json().catch(function(){return {};}).then(function(d){
         if(!r.ok)throw apiErr((d&&d.error)||'Permintaan gagal',r.status,{retryAfter:ra,data:d});

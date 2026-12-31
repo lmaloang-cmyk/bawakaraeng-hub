@@ -2850,13 +2850,36 @@ window._sosTryOfflineSend=function(){
   if(!u||!u.google){if(window.toast)window.toast('Login Google diperlukan untuk kirim SOS','err');return;}
   var a=JSON.parse(localStorage.getItem('bwkActiveSos')||'null');
   if(!a||!a.id)return;
-  var lat=parseFloat(localStorage.getItem('bwkLastSosLat')||'0');
-  var lng=parseFloat(localStorage.getItem('bwkLastSosLng')||'0');
-  if(!isFinite(lat)||!isFinite(lng)){if(window.toast)window.toast('Koordinat SOS belum tersedia','err');return;}
+  var latRaw=localStorage.getItem('bwkLastSosLat');
+  var lngRaw=localStorage.getItem('bwkLastSosLng');
+  if(!latRaw||!lngRaw){if(window.toast)window.toast('Koordinat SOS belum tersedia','err');return;}
+  var lat=parseFloat(latRaw),lng=parseFloat(lngRaw);
+  if(!isFinite(lat)||!isFinite(lng)||(lat===0&&lng===0)){if(window.toast)window.toast('Koordinat SOS belum valid','err');return;}
   var device='';try{device=localStorage.getItem('bwkDev')||'';}catch(e){}
   if(!device){if(window.toast)window.toast('ID perangkat belum tersedia, coba lagi','err');return;}
+  var getTok=function(){
+    try{
+      var c=(typeof _sbClient==='function')?_sbClient():null;
+      if(c&&c.auth&&c.auth.getSession){
+        return c.auth.getSession().then(function(r){
+          var t=(r&&r.data&&r.data.session&&r.data.session.access_token)||'';
+          if(t)return t;
+          if(window.BWKSosAuth&&window.BWKSosAuth.token)return window.BWKSosAuth.token().catch(function(){return '';});
+          return '';
+        }).catch(function(){
+          if(window.BWKSosAuth&&window.BWKSosAuth.token)return window.BWKSosAuth.token().catch(function(){return '';});
+          return '';
+        });
+      }
+      if(window.BWKSosAuth&&window.BWKSosAuth.token)return window.BWKSosAuth.token().catch(function(){return '';});
+    }catch(e){}
+    return Promise.resolve('');
+  };
   var payload={lat:lat,lng:lng,device:device,name:_sosName()};
-  fetch('/api/operations?action=sos-create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Server error');return d;});}).then(function(d){if(d&&d.id){localStorage.removeItem('bwkActiveSos');localStorage.removeItem('bwkLastSosLat');localStorage.removeItem('bwkLastSosLng');if(window.toast)window.toast('SOS offline berhasil dikirim!','ok');}}).catch(function(e){if(window.toast)window.toast('Belum bisa kirim SOS: '+e.message,'err');});};
+  getTok().then(function(tok){
+    if(!tok){if(window.toast)window.toast('Login diperlukan untuk kirim SOS offline','err');return;}
+    return fetch('/api/operations?action=sos-create',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(payload)}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Server error');return d;});}).then(function(d){if(d&&d.id){localStorage.removeItem('bwkActiveSos');localStorage.removeItem('bwkLastSosLat');localStorage.removeItem('bwkLastSosLng');if(window.toast)window.toast('SOS offline berhasil dikirim!','ok');}}).catch(function(e){if(window.toast)window.toast('Belum bisa kirim SOS: '+e.message,'err');});
+  });};
 window.addEventListener('online',window._sosTryOfflineSend);
 function sosShareUI(lat,lng,acc){var s=document.getElementById('sosStatus');if(!s)return;var u=_sosName();var hasLoc=(lat!=null&&lng!=null);
   // Validasi device ID — wajib ada sebelum kirim SOS

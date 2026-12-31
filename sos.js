@@ -43,10 +43,8 @@
   html.dark #sosMon.bad{background:#3d1a20;border-color:#8c3340;color:#ffc9d0}
   `;var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);}catch(e){}
 
-  // MODE TES: Infinity = tanpa batas radius — semua SOS aktif membunyikan alarm di semua
-  // perangkat. SEBELUM LAUNCHING: ganti ke 20000 (20 km), dan ganti juga RADIUS di
-  // api/operations.js serta api/sos-push.js — ketiganya harus sama.
-  var SOS_RADIUS=Infinity;
+  // Default produksi: 20000 (20 km) — sama dengan api/operations.js dan api/sos-push.js.
+  var SOS_RADIUS=(typeof window.BWK_SOS_RADIUS_M==='number'&&isFinite(window.BWK_SOS_RADIUS_M)&&window.BWK_SOS_RADIUS_M>0)?window.BWK_SOS_RADIUS_M:20000;
   var MAX_AGE_MIN=30;      // hanya alarm untuk SOS <=30 menit terakhir
   var POLL_ALARM=15000;    // alarm sedang tampil: cepat, supaya status "selesai" cepat terdeteksi
   var POLL_ACTIVE=25000;   // aplikasi terlihat & baru disentuh
@@ -132,6 +130,7 @@
   function _addMySig(s){try{var a=_mySigs();a.push(s);localStorage.setItem('bwkMySos',JSON.stringify(a.slice(-20)));}catch(e){}}
   window._sosMarkMine=function(id,lat,lng,name){_addMyId(id);if(lat!=null&&lng!=null)_addMySig({t:Date.now(),name:(name||'Pendaki'),lat:+lat,lng:+lng});if(id!=null){_myAlerts[id]=1;_seen[id]=1;}};
   function _isMine(a){try{
+    if(a.mine===true)return true;
     if(a.device&&a.device===_devId())return true;
     if(a.id!=null&&_myIds().map(String).indexOf(String(a.id))>=0)return true;
     if(a.lat!=null&&a.lng!=null){var sigs=_mySigs();var t=a.created_at?Date.parse(a.created_at):Date.now();
@@ -186,7 +185,6 @@
     else if(_lastResolved){var nm=_esc(_lastResolved.name||'Pendaki');var ds=_fmtDist(_lastResolved.dist||0);b.textContent='✓';b.className='dot sos';b.style.display='inline-flex';b.setAttribute('data-sos','1');b.setAttribute('data-state','done');if(btn)btn.title='SOS selesai: '+nm+' · '+ds+' · Total: '+total+' panggilan';}
     else if(total>0){b.textContent=total>99?'99+':String(total);b.className='dot num sos';b.style.display='inline-flex';b.setAttribute('data-sos','1');b.setAttribute('data-state','done');if(btn)btn.title='Total SOS hari ini: '+total+' panggilan';}
     else{b.style.display='none';b.className='dot';b.removeAttribute('data-sos');b.removeAttribute('data-state');if(btn)btn.title='Notifikasi';}}catch(e){}};
-  window._sosRefreshPush=function(force){_refreshBellBadge();};
 
   function _dismiss(id){try{_markDone(id);_seen[String(id)]=1;var idx=_queue.findIndex(function(q){return String(q.id)===String(id);});if(idx>=0){var r=_queue[idx];_lastResolved={id:r.id,name:r.name,dist:r.dist};}_queue=_queue.filter(function(q){return String(q.id)!==String(id);});if(!_queue.length){window._sosStop();}else{_renderAlarm(false);_refreshBellBadge();}}catch(e){}}
   // Tandai semua alarm di queue sebagai sudah dilihat (untuk polling berikutnya)
