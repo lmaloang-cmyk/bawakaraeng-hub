@@ -1,4 +1,4 @@
-const CACHE='bwk-v93-map-ux';
+const CACHE='bwk-v94-ptt-ux';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
