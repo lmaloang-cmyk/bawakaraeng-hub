@@ -20,6 +20,23 @@ itu pernah dilaporkan bermasalah dan sudah diperbaiki — supaya kita tidak trou
 
 ## Update Terakhir
 
+### 2027-01-01 · Audit menyeluruh, SOS 100% hijau, PMTiles offline, jsQR, HUD Special Forces 2027 & SEO
+
+**Scope**: `api/operations.js`, `api/sos-push.js`, `api/tracking.js`, `api/identify.js`, `sos.js`, `ops.js`, `push.js`, `sw.js`, `vercel.json`, `SECURITY.md`, `index.html`, `radio.html`, `radio-ptt.js`, `jsqr.min.js`, `peta-fullscreen.html`, `protomaps-leaflet.js`, `maps/bawakaraeng.pmtiles`, `tracker.html`, `tim.html`, `PANDUAN.html`, `tactical-2027.css`, `tactical-hud-fx.js`, `sitemap.xml`, `google21e96230403d51f9.html`, `PROJECT_CONTEXT.md`, `docs/setup/PANDUAN-ADMIN.md`.
+
+**Yang diperbaiki & ditambahkan**:
+- **Keamanan & SOS (`check-sos.mjs` LULUS — 0 masalah, 0 peringatan)**: tutup IDOR `sos-resolve` (`sos-nearby` tidak lagi membocorkan `device`/`client_id`), wajibkan auth di `sos-report`, tambah auth token pada `window._sosTryOfflineSend`, fail-open tabel `sos_push_deliveries`, radius default `20000` m di server & client, hapus duplikat `window._sosRefreshPush`, hapus fallback nama+jarak di `sos.js`, dan hapus kunci publik VAPID hardcoded di `push.js` (kini di-cache dari `/api/push-subscribe`).
+- **API & PWA**: `api/tracking.js` (`updateTrackingMessage`) pakai helper `rest()`, `api/identify.js` diselaraskan ke default `gemini-2.5-flash`, `vercel.json` pasang header keamanan global dengan `Referrer-Policy: strict-origin-when-cross-origin`, BOM UTF-8 dihapus di `games/flyer.html` & `games/ngopi.html`, dan `sw.js` (`bwk-v103-final-2027`) memisahkan `PRECACHE_TILES` dari `ASSETS`.
+- **Peta Offline & Radio PTT Mobile**: bundel lokal `maps/bawakaraeng.pmtiles` (1,42 MB, 382 tile area Bawakaraeng, bebas blokir `403`) + `protomaps-leaflet.js`, bottom-sheet profil elevasi SVG interaktif & kompas live HP (`peta-fullscreen.html`), fallback QR offline `jsqr.min.js` untuk iOS/non-Chrome (`radio-ptt.js`), serta haptic feedback + Screen Wake Lock + anti-stuck guard PTT (`radio.html`).
+- **UI/UX Special Forces 2027**: tema non-destruktif `tactical-2027.css` diterapkan menyeluruh (`index.html`, `radio.html`, `peta-fullscreen.html`, `tracker.html`, `tim.html`, `PANDUAN.html`) + `tactical-hud-fx.js` (animasi cuaca gunung live `<canvas>`, radar sweep 360°, corner reticle, ikon vektor taktis).
+- **Dokumentasi & SEO**: `PROJECT_CONTEXT.md` (SOP Mode E), `docs/setup/PANDUAN-ADMIN.md` (SOP Mode H), `sitemap.xml` lengkap (8 halaman), dan verifikasi Google Search Console (**terverifikasi & Pengindeksan diminta**).
+
+**Verifikasi**: seluruh file JS lulus `node --check`, inline script `index.html` 28/28 OK, `check-sos.mjs` LULUS, `check-encoding.mjs` bersih tanpa BOM, `SW ASSETS` lengkap.
+
+**Catatan terbuka**: `DEFAULT_ADMINS` di `lib/ops.js` sengaja tetap dipertahankan (`songkranveo@gmail.com` & `songkrangveo@gmail.com`) agar tidak mengunci akun admin tanpa konfirmasi eksplisit.
+
+---
+
 ### 2026-08-31 · Radio PTT Offline (v22) — fungsi utama sudah benar & terverifikasi otomatis
 
 **Scope**: `radio.html`, `radio-ptt.js`, `radio-qr.js`, `index.html` (chip + card), `sw.js`.
