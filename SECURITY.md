@@ -1,7 +1,7 @@
 # Keamanan Pintu Angin v16
 
 ## Sudah aktif di kode
-- Security headers Vercel (`vercel.json`): HSTS, anti-frame (`X-Frame-Options: DENY`), `nosniff`, `Referrer-Policy`, dan `Permissions-Policy` (`geolocation=(self), camera=(self), microphone=(self)`). *(Catatan: CSP global belum diaktifkan karena SPA masih memakai inline script/style; perlu pengujian khusus sebelum dipasang).*
+- Security headers Vercel (`vercel.json`): HSTS, anti-frame (`X-Frame-Options: DENY`), `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` (agar tile OpenStreetMap tidak diblokir 403 karena kehilangan header `Referer`), dan `Permissions-Policy` (`geolocation=(self), camera=(self), microphone=(self)`). *(Catatan: CSP global belum diaktifkan karena SPA masih memakai inline script/style; perlu pengujian khusus sebelum dipasang).*
 - API hanya menerima origin resmi/sama-origin; atur `APP_ORIGIN` atau `ALLOWED_ORIGINS` di Vercel.
 - Rate limit dasar pada AI, BMKG, dan hotspot.
 - AI cloud hanya menerima token pengguna Supabase yang valid.
