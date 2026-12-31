@@ -1,7 +1,7 @@
-const CACHE='bwk-v97-pmtiles-ui';
+const CACHE='bwk-v98-tactical-2027';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
-const ASSETS=['/','/index.html','/styles.css','/manifest.json','/rc-logo.webp',
+const ASSETS=['/','/index.html','/styles.css','/tactical-2027.css','/manifest.json','/rc-logo.webp',
   '/logo-blessing.js','/sk.js','/sos.js','/sos-auth.js','/sos-context.js','/sos-outbox.js','/sos-relay.js','/sos-pluscode.js','/sos-ui.css','/ops.js','/push.js','/chat.js','/hike.js','/lens-extras.js','/tracker.html','/family-tracking.js','/tracking-session-resume.js','/tracking-live-recovery.js','/tracking-message-owner.js','/tracking-message-viewer.js','/tracking-plus.js','/tracking-sos.js',
   // Konten survival (offline-first): pendaki di gunung butuh ini tanpa internet
   '/PANDUAN.html',

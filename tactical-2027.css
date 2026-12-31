@@ -1,0 +1,297 @@
+/* ============================================================================
+ * PINTU ANGIN — TACTICAL GEAR UI/UX 2027 ("Special Forces Field HUD")
+ * Layer CSS non-destruktif: mengubah visual seluruh aplikasi menjadi perangkat
+ * taktis digital tanpa mengubah satu baris pun logika JS/SOS/GPS/PMTiles.
+ * Rollback instan: cukup hapus <link href="tactical-2027.css">.
+ * ============================================================================ */
+
+:root {
+  --tac-bg: #070b0f;
+  --tac-panel: #0d141b;
+  --tac-panel-2: #121c25;
+  --tac-line: rgba(56, 242, 138, 0.22);
+  --tac-line-strong: rgba(56, 242, 138, 0.5);
+  --tac-ink: #e6f5ec;
+  --tac-sub: #82a392;
+  --tac-green: #38f28a;
+  --tac-green-dim: rgba(56, 242, 138, 0.14);
+  --tac-amber: #ffb020;
+  --tac-red: #ff2e4c;
+  --tac-mono: ui-monospace, "Cascadia Mono", "SF Mono", "Roboto Mono", Consolas, monospace;
+
+  /* Override variabel desain bawaan index.html */
+  --ink: var(--tac-ink);
+  --sub: var(--tac-sub);
+  --line: var(--tac-line);
+  --canvas: var(--tac-bg);
+  --card: var(--tac-panel);
+  --brand: var(--tac-green);
+  --brand2: #1ed170;
+  --g-brand: linear-gradient(135deg, #163d2b 0%, #0d261c 100%);
+  --g-sunset: linear-gradient(180deg, #0f1820 0%, #0a1016 100%);
+  --g-green: linear-gradient(135deg, #174931 0%, #0d291d 100%);
+  --g-teal: linear-gradient(135deg, #113a42 0%, #0b232a 100%);
+  --g-blue: linear-gradient(135deg, #142f4f 0%, #0d1e33 100%);
+  --g-indigo: linear-gradient(135deg, #1e2447 0%, #12162e 100%);
+  --g-violet: linear-gradient(135deg, #2b1d45 0%, #191229 100%);
+  --g-amber: linear-gradient(135deg, #47320d 0%, #2a1d08 100%);
+  --g-pink: linear-gradient(135deg, #4b1523 0%, #2b0c14 100%);
+  --g-night: linear-gradient(160deg, #0d141b, #05080b);
+  --shadow: 0 0 0 1px var(--tac-line), 0 8px 22px rgba(0, 0, 0, 0.52);
+  --shadow-lg: 0 0 0 1px var(--tac-line-strong), 0 14px 34px rgba(0, 0, 0, 0.68);
+  --radius: 10px;
+}
+
+/* Dasar & tekstur micro-grid taktis */
+html, body {
+  background: #04070a !important;
+  color: var(--tac-ink) !important;
+}
+
+.phone {
+  background-color: var(--tac-bg) !important;
+  background-image:
+    linear-gradient(rgba(56, 242, 138, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 242, 138, 0.032) 1px, transparent 1px) !important;
+  background-size: 26px 26px !important;
+  border-left: 1px solid rgba(56, 242, 138, 0.14);
+  border-right: 1px solid rgba(56, 242, 138, 0.14);
+  box-shadow: 0 0 70px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 242, 138, 0.06) !important;
+}
+
+/* Topbar Komando Taktis */
+.topbar {
+  background: linear-gradient(180deg, rgba(16, 26, 35, 0.96), rgba(9, 14, 19, 0.96)) !important;
+  border-radius: 0 0 12px 12px !important;
+  border-bottom: 1px solid var(--tac-line-strong) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(56, 242, 138, 0.25) !important;
+  backdrop-filter: blur(12px);
+}
+.topbar::before, .topbar::after {
+  background: rgba(56, 242, 138, 0.12) !important;
+}
+.brand .logo {
+  background: #0a1218 !important;
+  border: 1px solid var(--tac-green) !important;
+  box-shadow: 0 0 14px rgba(56, 242, 138, 0.28) !important;
+}
+.brand small {
+  font-family: var(--tac-mono) !important;
+  color: var(--tac-green) !important;
+  letter-spacing: 0.14em !important;
+  font-size: 10.5px !important;
+  text-transform: uppercase;
+}
+.brand h1 {
+  font-family: var(--tac-mono) !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  color: #f0fff5 !important;
+}
+.hbtn {
+  background: rgba(56, 242, 138, 0.08) !important;
+  border: 1px solid var(--tac-line) !important;
+  border-radius: 8px !important;
+  color: var(--tac-green) !important;
+}
+.hbtn:active {
+  background: rgba(56, 242, 138, 0.22) !important;
+  transform: scale(0.94);
+}
+.hbtn .dot {
+  border-color: #090e13 !important;
+}
+
+/* Hero dengan reticle sudut taktis */
+.hero {
+  border-radius: 10px !important;
+  border: 1px solid var(--tac-line-strong) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), inset 0 0 24px rgba(56, 242, 138, 0.08) !important;
+}
+.hero .ov {
+  background:
+    linear-gradient(180deg, rgba(4, 10, 12, 0.22), rgba(5, 10, 14, 0.88)),
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(56, 242, 138, 0.028) 3px, rgba(56, 242, 138, 0.028) 4px) !important;
+}
+.hero .txt .k,
+.hero .live,
+.hero .hc,
+.hero .hero-logout {
+  font-family: var(--tac-mono) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+.hero .txt .k {
+  color: var(--tac-green) !important;
+}
+.hero .live {
+  background: rgba(255, 46, 76, 0.2) !important;
+  border: 1px solid var(--tac-red) !important;
+  color: #ffccd4 !important;
+  border-radius: 6px !important;
+}
+.hero .hc,
+.hero .hero-logout {
+  background: rgba(7, 13, 18, 0.78) !important;
+  border: 1px solid var(--tac-line-strong) !important;
+  border-radius: 6px !important;
+  color: var(--tac-ink) !important;
+}
+.ptt-chip {
+  font-family: var(--tac-mono) !important;
+  background: rgba(7, 14, 18, 0.88) !important;
+  border: 1px solid var(--tac-green) !important;
+  border-radius: 6px !important;
+  color: var(--tac-green) !important;
+  box-shadow: 0 0 14px rgba(56, 242, 138, 0.24) !important;
+}
+
+/* Grid tombol aksi cepat = tombol hardware taktis */
+.q .ic {
+  border-radius: 10px !important;
+  border: 1px solid var(--tac-line-strong) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 14px rgba(0, 0, 0, 0.5) !important;
+}
+.q:active .ic {
+  border-color: var(--tac-green) !important;
+  box-shadow: 0 0 16px rgba(56, 242, 138, 0.35) !important;
+}
+.q span {
+  font-family: var(--tac-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+  color: #c7e2d3 !important;
+  text-transform: uppercase;
+}
+
+/* Heading bagian & kartu */
+.sec-title, .sh h3 {
+  font-family: var(--tac-mono) !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase;
+  color: #f0fff5 !important;
+}
+.sh .bar {
+  background: var(--tac-green) !important;
+  box-shadow: 0 0 10px rgba(56, 242, 138, 0.65) !important;
+  border-radius: 1px !important;
+  width: 4px !important;
+}
+.link {
+  font-family: var(--tac-mono) !important;
+  color: var(--tac-green) !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.rcard, .card, .item, .panel, .modal-card, .sheet {
+  background: var(--tac-panel) !important;
+  border: 1px solid var(--tac-line) !important;
+  border-radius: 10px !important;
+  color: var(--tac-ink) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48) !important;
+}
+.rcard h4, .card h3, .card h4, .card b {
+  color: #ecfff3 !important;
+}
+.rcard p, .card p, .card small, .sec-sub {
+  color: var(--tac-sub) !important;
+}
+.tag {
+  font-family: var(--tac-mono) !important;
+  border-radius: 4px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+.tag.ok {
+  background: rgba(56, 242, 138, 0.12) !important;
+  color: var(--tac-green) !important;
+}
+.tag.warn {
+  background: rgba(255, 176, 32, 0.14) !important;
+  color: var(--tac-amber) !important;
+}
+.tag.pending {
+  background: rgba(88, 178, 255, 0.14) !important;
+  color: #6bc1ff !important;
+}
+
+/* Input & Form Taktis */
+input, textarea, select {
+  background: #080d12 !important;
+  color: var(--tac-ink) !important;
+  border: 1px solid var(--tac-line) !important;
+  border-radius: 8px !important;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  border-color: var(--tac-green) !important;
+  box-shadow: 0 0 0 2px rgba(56, 242, 138, 0.18) !important;
+}
+
+/* Navigasi Bawah = Armored Tactical Dock */
+nav.bnav, .bnav, .nav-bottom {
+  background: rgba(9, 14, 19, 0.96) !important;
+  border-top: 1px solid var(--tac-line-strong) !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(12px);
+}
+nav.bnav button, .bnav button {
+  font-family: var(--tac-mono) !important;
+  color: var(--tac-sub) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+nav.bnav button.active, .bnav button.active {
+  color: var(--tac-green) !important;
+  text-shadow: 0 0 10px rgba(56, 242, 138, 0.45);
+}
+
+/* Override halaman Radio PTT (radio.html) */
+body#radioBody, body .wrap .card.hero {
+  background: linear-gradient(145deg, #0c171b 0%, #091216 55%, #0f241c 100%) !important;
+  border: 1px solid var(--tac-line-strong) !important;
+}
+#pttBtn {
+  border-radius: 50% !important;
+  border: 2px solid var(--tac-green) !important;
+  box-shadow: 0 0 0 6px rgba(56, 242, 138, 0.1), 0 0 34px rgba(56, 242, 138, 0.25), inset 0 2px 14px rgba(255, 255, 255, 0.12) !important;
+  font-family: var(--tac-mono) !important;
+  letter-spacing: 0.08em !important;
+}
+#pttBtn.on {
+  border-color: var(--tac-red) !important;
+  box-shadow: 0 0 0 8px rgba(255, 46, 76, 0.18), 0 0 42px rgba(255, 46, 76, 0.45) !important;
+}
+
+/* Override halaman Peta Layar Penuh (peta-fullscreen.html) */
+#topbar {
+  background: linear-gradient(180deg, #0f1820, #080d12) !important;
+  border-bottom: 1px solid var(--tac-line-strong) !important;
+}
+#topbar b, #topbar small, #chip, #elevToggle, #elevHead b, #elevPick, #cmpDeg {
+  font-family: var(--tac-mono) !important;
+}
+#escBtn {
+  background: rgba(255, 46, 76, 0.2) !important;
+  border: 1px solid var(--tac-red) !important;
+  color: #ffd0d7 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 0 14px rgba(255, 46, 76, 0.22) !important;
+}
+#locBtn, #cmpBtn {
+  background: rgba(56, 242, 138, 0.1) !important;
+  border: 1px solid var(--tac-line-strong) !important;
+  border-radius: 6px !important;
+  color: var(--tac-green) !important;
+}
+#chip, #elevToggle, #elevSheet {
+  background: rgba(8, 13, 18, 0.94) !important;
+  border-color: var(--tac-line-strong) !important;
+  color: var(--tac-ink) !important;
+}
+#elevToggle {
+  color: var(--tac-green) !important;
+  border-radius: 6px !important;
+}
