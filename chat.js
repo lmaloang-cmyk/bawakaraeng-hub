@@ -256,9 +256,14 @@
     /* Auto-tuck ke pinggir layar saat scroll agar tidak menghalangi teks yang sedang dibaca */
     var _tuckT=null;
     function _onScroll(){
+      var adm=document.getElementById('adminFab');
       fab.classList.add('is-tucked');
+      if(adm)adm.classList.add('is-tucked');
       clearTimeout(_tuckT);
-      _tuckT=setTimeout(function(){fab.classList.remove('is-tucked');},700);
+      _tuckT=setTimeout(function(){
+        fab.classList.remove('is-tucked');
+        if(adm)adm.classList.remove('is-tucked');
+      },700);
     }
     window.addEventListener('scroll',_onScroll,{passive:true});
     var w=document.createElement('div');w.id='chatWrap';w.className='chatwrap';

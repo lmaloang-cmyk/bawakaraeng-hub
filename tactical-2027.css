@@ -5,7 +5,8 @@
  * Rollback instan: cukup hapus <link href="tactical-2027.css">.
  * ============================================================================ */
 
-:root {
+:root,
+html.dark {
   --tac-bg: #070b0f;
   --tac-panel: #0d141b;
   --tac-panel-2: #121c25;
@@ -707,10 +708,13 @@ header {
   text-transform: uppercase;
 }
 .admin-fab {
-  background: linear-gradient(145deg, #0f241f, #081210) !important;
-  border: 1.5px solid var(--tac-green) !important;
-  color: var(--tac-green) !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 16px rgba(56, 242, 138, 0.28) !important;
+  background: linear-gradient(145deg, rgba(36, 26, 9, 0.96), rgba(16, 12, 6, 0.96)) !important;
+  border: 1px solid rgba(255, 176, 32, 0.62) !important;
+  border-right: none !important;
+  color: var(--tac-amber) !important;
+  font-family: var(--tac-mono) !important;
+  box-shadow: -6px 8px 22px rgba(0, 0, 0, 0.68), 0 0 14px rgba(255, 176, 32, 0.2) !important;
+  backdrop-filter: blur(8px);
 }
 #chatFab {
   background: linear-gradient(145deg, rgba(13, 34, 27, 0.96), rgba(7, 16, 14, 0.96)) !important;
@@ -724,6 +728,36 @@ header {
 #chatFab .chat-fab-dot {
   background: var(--tac-green) !important;
   box-shadow: 0 0 8px var(--tac-green) !important;
+}
+/* Selaraskan warna kartu Beranda (Pilih Kebutuhanmu, Laporan Terkini, dll) ke palet Tactical Gear */
+.home-tools,
+.home-section,
+html.dark .home-tools,
+html.dark .home-section {
+  background: linear-gradient(160deg, #0d151b 0%, #091015 100%) !important;
+  border: 1px solid var(--tac-line) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.56) !important;
+}
+.home-tools .catbtn,
+html.dark .home-tools .catbtn {
+  background: linear-gradient(150deg, #101b21 0%, #0a1116 100%) !important;
+  border: 1px solid var(--tac-line) !important;
+  color: var(--tac-ink) !important;
+}
+.home-section .rcard,
+html.dark .rcard,
+html.dark .nt-card,
+html.dark .feature,
+html.dark .info-card,
+html.dark .sos-card,
+html.dark .install-card {
+  background: var(--tac-panel) !important;
+  border: 1px solid var(--tac-line) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5) !important;
+}
+.rcard .who span,
+.rcard .who time {
+  color: var(--tac-sub) !important;
 }
 .rcard a,
 .rcard .photo-link,
