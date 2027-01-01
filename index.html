@@ -805,7 +805,7 @@ html.dark .badge-panel{background:linear-gradient(135deg,#1e2d28,#172320);border
 .login-or span{white-space:nowrap}
 .login-or::before,.login-or::after{content:'';flex:1;height:1px;background:#e3e3e3}
 .login-hint{font-size:12px;color:#888;margin:10px 0 2px;text-align:center;line-height:1.4}
-.admin-fab{position:fixed;right:16px;bottom:88px;z-index:120;width:54px;height:54px;border-radius:50%;background:var(--brand,#26705a);color:#fff;border:none;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+.admin-fab{position:fixed;right:16px;bottom:88px;z-index:60;width:54px;height:54px;border-radius:50%;background:var(--brand,#26705a);color:#fff;border:none;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
 .admin-ov{position:fixed;inset:0;z-index:300;background:var(--canvas);color:var(--ink);display:none;flex-direction:column}
 .admin-head{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 10px;font-size:17px;font-weight:800;color:var(--ink);background:var(--card);border-bottom:1px solid var(--line)}
 .admin-x{cursor:pointer;font-size:20px;opacity:.8;padding:4px 10px;color:var(--ink)}
@@ -3153,6 +3153,8 @@ function adminDelX(k,ref,cloud){if(!confirm('Hapus item ini?'))return;if(cloud){
 <script src="sos.js"></script>
 <script src="ops.js"></script>
 <script src="push.js"></script>
+<script src="minisearch.min.js"></script>
+<script src="ai-rag.js"></script>
 <script src="chat.js"></script>
 <script src="hike.js"></script>
 <script src="lens-extras.js" defer></script>

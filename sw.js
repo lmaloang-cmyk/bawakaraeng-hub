@@ -1,8 +1,8 @@
-const CACHE='bwk-v104-theme-switch';
+const CACHE='bwk-v106-ai-rag-stream';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/tactical-2027.css','/tactical-hud-fx.js','/manifest.json','/rc-logo.webp',
-  '/logo-blessing.js','/sk.js','/sos.js','/sos-auth.js','/sos-context.js','/sos-outbox.js','/sos-relay.js','/sos-pluscode.js','/sos-ui.css','/ops.js','/push.js','/chat.js','/hike.js','/lens-extras.js','/tracker.html','/family-tracking.js','/tracking-session-resume.js','/tracking-live-recovery.js','/tracking-message-owner.js','/tracking-message-viewer.js','/tracking-plus.js','/tracking-sos.js',
+  '/logo-blessing.js','/sk.js','/sos.js','/sos-auth.js','/sos-context.js','/sos-outbox.js','/sos-relay.js','/sos-pluscode.js','/sos-ui.css','/ops.js','/push.js','/minisearch.min.js','/ai-rag.js','/chat.js','/hike.js','/lens-extras.js','/tracker.html','/family-tracking.js','/tracking-session-resume.js','/tracking-live-recovery.js','/tracking-message-owner.js','/tracking-message-viewer.js','/tracking-plus.js','/tracking-sos.js',
   // Konten survival (offline-first): pendaki di gunung butuh ini tanpa internet
   '/PANDUAN.html',
   '/jalur/lembanna.html',
@@ -54,6 +54,8 @@ self.addEventListener('fetch',function(e){
   const req=e.request;
   if(req.method!=='GET')return;
   const url=new URL(req.url);
+  // Biarkan permintaan Range / file PMTiles langsung ditangani browser & server (206 Partial Content).
+  if(req.headers.has('range')||/\.pmtiles$/i.test(url.pathname))return;
   // Layani tile ArcGIS yang sudah di-precache secara cache-first (untuk peta offline).
   if(url.origin==='https://server.arcgisonline.com'&&PRECACHE_TILES.indexOf(req.url)!==-1){
     e.respondWith(caches.match(req).then(function(hit){

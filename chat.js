@@ -4,7 +4,7 @@
   var curCh='ai';var _open=false;var _poll=null;var _lastSig='';
 
   try{var css=`
-  .chat-fab{position:fixed;right:16px;bottom:88px;z-index:118;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#2b6fff,#08a35f);color:#fff;border:none;box-shadow:0 8px 20px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
+  .chat-fab{position:fixed;right:16px;bottom:88px;z-index:60;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#2b6fff,#08a35f);color:#fff;border:none;box-shadow:0 8px 20px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
   .chat-fab:active{transform:scale(.94)}
   .admin-fab{bottom:150px !important}
   .chatwrap{position:fixed;inset:0;z-index:9998;display:none;flex-direction:column;background:#f4f6fb;max-width:460px;margin:0 auto}
@@ -27,7 +27,8 @@
   .cmsg.me .cmh b{color:#dfeaff}
   .cmh time{color:var(--sub,#9aa6ba);font-size:10px}
   .cmsg.me .cmh time{color:#dfeaff}
-  .chd{margin-left:auto;border:none;background:transparent;color:#ff5570;cursor:pointer;font-size:12px;font-weight:800;padding:0 2px}
+  .cmh-act{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+  .chd{border:none;background:transparent;color:#ff5570;cursor:pointer;font-size:12px;font-weight:800;padding:0 2px;line-height:1}
   .cmsg.me .chd{color:#ffd7de}
   .cmt{font-size:14px;line-height:1.42;white-space:pre-wrap;word-break:break-word}
   .chat-foot{background:var(--card,#fff);border-top:1px solid var(--line,#e6e9ef);padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
@@ -68,9 +69,11 @@
     var rawId=String(m.id||'').replace(/[^a-zA-Z0-9_\-]/g,'').slice(0,80);
     var rawActor=String(m.user_id||m.device||'').replace(/[^a-zA-Z0-9_\-]/g,'').slice(0,80);
     var id=_esc(rawId);
-    var del=_isAdmin()&&rawId?`<button class='chd' onclick="chatDel('${rawId}')" title='Hapus pesan' aria-label='Hapus pesan'>✕</button>`:'';
-    var mod=!mine&&rawId?`<button class='chd' onclick="chatReport('${rawId}','${rawActor}')" title='Laporkan atau blokir' aria-label='Laporkan atau blokir pesan'>⚑</button>`:'';
-    return `<div class='cmsg ${mine?'me':''}'><div class='cmb'><div class='cmh'><b>${_esc(m.name||'Pendaki')}</b><time>${_fmtTime(m.created_at)}</time>${mod}${del}</div><div class='cmt'>${_esc(m.body||'')}</div>${m.source?`<span class='chat-ai-source'>${_esc(m.source)}</span>`:''}</div></div>`;
+    var isAiTab=(curCh==='ai');
+    var del=(!isAiTab&&_isAdmin()&&rawId)?`<button class='chd' onclick="chatDel('${rawId}')" title='Hapus pesan' aria-label='Hapus pesan'>✕</button>`:'';
+    var mod=(!isAiTab&&!mine&&rawId)?`<button class='chd' onclick="chatReport('${rawId}','${rawActor}')" title='Laporkan atau blokir' aria-label='Laporkan atau blokir pesan'>⚑</button>`:'';
+    var acts=(mod||del)?`<span class='cmh-act'>${mod}${del}</span>`:'';
+    return `<div class='cmsg ${mine?'me':''}'><div class='cmb'><div class='cmh'><b>${_esc(m.name||'Pendaki')}</b><time>${_fmtTime(m.created_at)}</time>${acts}</div><div class='cmt'>${_esc(m.body||'')}</div>${m.source?`<span class='chat-ai-source'>${_esc(m.source)}</span>`:''}</div></div>`;
   }
 
   var _aiMsgs=[];
@@ -91,6 +94,9 @@
     return {description:tx('wDesc'),temperature:tx('wTemp'),humidity:tx('wHum'),wind:tx('wWind'),area:tx('wArea'),updatedAt:new Date().toISOString()};
   }
   function _localAi(q){
+    if(window.BWKAiRag&&typeof window.BWKAiRag.answerOffline==='function'){
+      try{return window.BWKAiRag.answerOffline(q,_weatherContext());}catch(e){}
+    }
     var t=(q||'').toLowerCase();
     if(/darurat|sos|hilang|tersesat|cedera|kecelakaan/.test(t))return 'Jika dalam keadaan darurat: tetap tenang, hentikan perjalanan, cari tempat aman, aktifkan tombol SOS aplikasi, bagikan lokasi GPS, dan hubungi petugas/pos terdekat. Jika tersesat, jangan terus berpindah tanpa arah. Hemat baterai dan buat penanda yang mudah terlihat.';
     if(/cuaca|hujan|angin|badai|petir/.test(t)){var w=_weatherContext();return 'Kondisi yang tampil di aplikasi: '+(w.temperature||'suhu belum tersedia')+', '+(w.description||'cuaca belum tersedia')+', angin '+(w.wind||'belum tersedia')+'. Periksa waktu pembaruan dan sumber BMKG. Tunda pendakian saat badai petir, hujan ekstrem, atau angin kencang; AI tidak menggantikan peringatan resmi.';}
@@ -107,19 +113,95 @@
     if(curCh==='ai'){if(who)who.style.display='none';if(inp)inp.placeholder='Tanya tentang Bawakaraeng…';}
     else{if(who)who.style.display='block';if(inp)inp.placeholder='Tanya tentang Bawakaraeng…';_syncWho();}
   }
+  function _updateWaitBubble(wait){
+    var box=document.getElementById('chatBody');if(!box)return;
+    var last=box.lastElementChild;
+    var cmt=last&&last.querySelector?last.querySelector('.cmt'):null;
+    var src=last&&last.querySelector?last.querySelector('.chat-ai-source'):null;
+    if(cmt){
+      cmt.textContent=wait.body||'';
+      if(src&&wait.source)src.textContent=wait.source;
+      box.scrollTop=box.scrollHeight;
+    }else{_aiRender();}
+  }
+  function _readAiStream(r,wait){
+    if(!r.body||typeof r.body.getReader!=='function'){
+      return r.json().then(function(d){
+        wait.body=(d&&d.answer)?d.answer:_localAi('');
+        wait.source=(d&&d.source)||'Gemini';
+      });
+    }
+    var reader=r.body.getReader();
+    var dec=new TextDecoder();
+    var buf='',acc='',gotSource='';
+    function pump(){
+      return reader.read().then(function(step){
+        if(step.done){
+          if(!acc.trim())throw new Error('Empty AI stream');
+          wait.body=acc.trim();
+          wait.source=gotSource||'Gemini · akun terverifikasi';
+          return;
+        }
+        buf+=dec.decode(step.value,{stream:true});
+        var lines=buf.split(/\r?\n/);
+        buf=lines.pop()||'';
+        var changed=false;
+        for(var i=0;i<lines.length;i++){
+          var ln=lines[i].trim();
+          if(!ln||ln.indexOf('data:')!==0)continue;
+          var raw=ln.slice(5).trim();
+          if(!raw||raw==='[DONE]')continue;
+          try{
+            var obj=JSON.parse(raw);
+            if(obj.delta){acc+=obj.delta;changed=true;}
+            if(obj.source)gotSource=obj.source;
+          }catch(e){}
+        }
+        if(changed){
+          wait.body=acc;
+          wait.source=gotSource||'Menjawab…';
+          _updateWaitBubble(wait);
+        }
+        return pump();
+      });
+    }
+    return pump();
+  }
   function _askAi(t){
     _loadAiHistory();var now=new Date().toISOString();
     _aiMsgs.push({id:'u'+Date.now(),name:_name(),body:t,mine:true,created_at:now});
-    var wait={id:'wait',name:'AI Pendamping',body:'Sedang menyusun jawaban…',created_at:now,source:'Memproses'};_aiMsgs.push(wait);_aiRender();
-    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;var timer=ctrl?setTimeout(function(){ctrl.abort();},14000):null;
+    var wait={id:'wait-'+Date.now(),name:'AI Pendamping',body:'Sedang menyusun jawaban…',created_at:now,source:'Memproses'};_aiMsgs.push(wait);_aiRender();
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;var timer=ctrl?setTimeout(function(){ctrl.abort();},18000):null;
     var guest=false;try{var gu=(typeof bwkUser==='function')?bwkUser():null;guest=!!(gu&&gu.guest);}catch(e){}
-    if(guest){wait.body=_localAi(t);wait.source='Panduan lokal · mode tamu';if(timer)clearTimeout(timer);_saveAiHistory();_aiRender();return;}
+    if(guest){wait.body=_localAi(t);wait.source='Panduan lokal · Mini-RAG';if(timer)clearTimeout(timer);_saveAiHistory();_aiRender();return;}
+    var ctx=_weatherContext();
+    if(window.BWKAiRag&&typeof window.BWKAiRag.buildContext==='function'){
+      try{var k=window.BWKAiRag.buildContext(t);if(k)ctx.knowledge=k;}catch(e){}
+    }
     var cli=_sb();var sessionP=cli?cli.auth.getSession():Promise.resolve({data:{session:null}});
-    sessionP.then(function(sr){var token=sr&&sr.data&&sr.data.session&&sr.data.session.access_token;if(!token)throw new Error('Login required');return fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message:t,context:_weatherContext()}),signal:ctrl?ctrl.signal:undefined});})
-      .then(function(r){if(!r.ok)throw new Error('AI cloud unavailable');return r.json();})
-      .then(function(d){wait.body=(d&&d.answer)?d.answer:_localAi(t);wait.source=(d&&d.source)||'Gemini';})
-      .catch(function(){wait.body=_localAi(t);wait.source='Panduan lokal · gratis';})
-      .finally(function(){if(timer)clearTimeout(timer);_saveAiHistory();_aiRender();});
+    sessionP.then(function(sr){
+      var token=sr&&sr.data&&sr.data.session&&sr.data.session.access_token;
+      if(!token)throw new Error('Login required');
+      return fetch('/api/ai',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body:JSON.stringify({message:t,context:ctx,stream:true}),
+        signal:ctrl?ctrl.signal:undefined
+      });
+    }).then(function(r){
+      if(!r.ok)throw new Error('AI cloud unavailable');
+      var ct=(r.headers&&r.headers.get('content-type'))||'';
+      if(ct.indexOf('text/event-stream')>=0)return _readAiStream(r,wait);
+      return r.json().then(function(d){
+        wait.body=(d&&d.answer)?d.answer:_localAi(t);
+        wait.source=(d&&d.source)||'Gemini';
+      });
+    }).catch(function(){
+      if(!wait.body||wait.body==='Sedang menyusun jawaban…'){
+        wait.body=_localAi(t);
+        wait.source='Panduan lokal · Mini-RAG offline';
+      }
+    }).finally(function(){if(timer)clearTimeout(timer);_saveAiHistory();_aiRender();});
   }
 
   window.chatGo=function(ch){curCh=ch;var tb=document.getElementById('chatTabs');if(tb)tb.innerHTML=_tabsHtml();_lastSig='';_syncChatMode();loadMsgs(true);};

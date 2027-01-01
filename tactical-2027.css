@@ -295,6 +295,65 @@ body#radioBody, body .wrap .card.hero {
   color: var(--tac-green) !important;
   border-radius: 6px !important;
 }
+/* Kontrol Leaflet & tombol peta offline — selaras gelap Tactical 2027 */
+.leaflet-bar {
+  border: 1px solid var(--tac-line-strong) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+}
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: rgba(11, 18, 25, 0.94) !important;
+  color: var(--tac-green) !important;
+  border-bottom-color: var(--tac-line) !important;
+}
+.leaflet-control-layers {
+  background: rgba(11, 18, 25, 0.94) !important;
+  color: var(--tac-ink) !important;
+  border: 1px solid var(--tac-line-strong) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+}
+.leaflet-control-layers-expanded {
+  padding: 8px 12px !important;
+  font-family: var(--tac-mono) !important;
+  font-size: 11.5px !important;
+}
+.leaflet-control-layers-separator {
+  border-top-color: var(--tac-line) !important;
+}
+.bwk-ctrl-btn {
+  background: rgba(11, 18, 25, 0.94) !important;
+  color: var(--tac-ink) !important;
+  border: 1px solid var(--tac-line-strong) !important;
+  border-radius: 8px !important;
+  font-family: var(--tac-mono) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55) !important;
+}
+.bwk-ctrl-btn:hover {
+  background: rgba(18, 30, 40, 0.98) !important;
+  border-color: var(--tac-green) !important;
+}
+.bwk-ctrl-btn.bwk-ctrl-reset {
+  background: rgba(45, 13, 21, 0.94) !important;
+  color: #ffb8c4 !important;
+  border-color: rgba(255, 46, 76, 0.55) !important;
+}
+.leaflet-control-scale-line {
+  background: rgba(8, 13, 18, 0.88) !important;
+  color: var(--tac-green) !important;
+  border-color: var(--tac-line-strong) !important;
+  font-family: var(--tac-mono) !important;
+}
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(7, 11, 15, 0.82) !important;
+  color: var(--tac-sub) !important;
+  font-size: 10px !important;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--tac-green) !important;
+}
 
 /* Perbaikan kontras hasil audit mendalam (elemen hardcoded light-mode) */
 .tab.on {
@@ -490,9 +549,16 @@ header {
   .tac-radar { animation: none; }
 }
 
-.hx-top, .hx-body, .hx-dots {
+.hx-top, .hx-body {
   position: relative;
   z-index: 5;
+}
+.hx-dots {
+  position: absolute !important;
+  z-index: 5;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 .hx-clock, .hx-greet .k, .hx-temp, .hx-desc, .hx-meta, .hx-area, .hx-src {
   font-family: var(--tac-mono) !important;
