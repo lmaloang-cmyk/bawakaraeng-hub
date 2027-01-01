@@ -124,10 +124,10 @@
       box.scrollTop=box.scrollHeight;
     }else{_aiRender();}
   }
-  function _readAiStream(r,wait){
+  function _readAiStream(r,wait,origQuery){
     if(!r.body||typeof r.body.getReader!=='function'){
       return r.json().then(function(d){
-        wait.body=(d&&d.answer)?d.answer:_localAi('');
+        wait.body=(d&&d.answer)?d.answer:_localAi(origQuery||'');
         wait.source=(d&&d.source)||'Gemini';
       });
     }
@@ -137,8 +137,9 @@
     function pump(){
       return reader.read().then(function(step){
         if(step.done){
-          if(!acc.trim())throw new Error('Empty AI stream');
-          wait.body=acc.trim();
+          var cleaned=acc.replace(/\s*[;,]?\s*jangan mengarang nomor (?:darurat|telepon)[^.\n]*/gi,'').trim();
+          if(!cleaned)throw new Error('Empty AI stream');
+          wait.body=cleaned;
           wait.source=gotSource||'Gemini · akun terverifikasi';
           return;
         }
@@ -191,7 +192,7 @@
     }).then(function(r){
       if(!r.ok)throw new Error('AI cloud unavailable');
       var ct=(r.headers&&r.headers.get('content-type'))||'';
-      if(ct.indexOf('text/event-stream')>=0)return _readAiStream(r,wait);
+      if(ct.indexOf('text/event-stream')>=0)return _readAiStream(r,wait,t);
       return r.json().then(function(d){
         wait.body=(d&&d.answer)?d.answer:_localAi(t);
         wait.source=(d&&d.source)||'Gemini';
@@ -200,6 +201,8 @@
       if(!wait.body||wait.body==='Sedang menyusun jawaban…'){
         wait.body=_localAi(t);
         wait.source='Panduan lokal · Mini-RAG offline';
+      }else if(wait.source==='Menjawab…'||wait.source==='Memproses'){
+        wait.source='Sinyal terputus (jawaban parsial)';
       }
     }).finally(function(){if(timer)clearTimeout(timer);_saveAiHistory();_aiRender();});
   }

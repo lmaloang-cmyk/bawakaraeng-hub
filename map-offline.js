@@ -131,7 +131,13 @@
   async function saveAreaFlow(map,div){
     var activeLayers=_detectActiveLayer(map);
     if(activeLayers.length===0){
-      _toast('Tidak ada tile layer aktif','err');
+      var hasGrid=false;
+      map.eachLayer(function(l){if(l instanceof L.GridLayer&&!(l instanceof L.TileLayer))hasGrid=true;});
+      if(hasGrid){
+        _toast('Layer PMTiles sudah offline. Ganti ke Peta/Topografi/Satelit untuk simpan tile tambahan.','ok');
+      }else{
+        _toast('Tidak ada tile layer aktif','err');
+      }
       return;
     }
     var zoom=map.getZoom();

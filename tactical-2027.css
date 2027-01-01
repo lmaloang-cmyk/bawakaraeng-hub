@@ -553,6 +553,9 @@ header {
   position: relative;
   z-index: 5;
 }
+.hx-body {
+  padding-bottom: 28px !important;
+}
 .hx-dots {
   position: absolute !important;
   z-index: 5;
