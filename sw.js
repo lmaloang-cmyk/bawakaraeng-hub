@@ -1,4 +1,4 @@
-const CACHE='bwk-v111-nav-rangers-polish';
+const CACHE='bwk-v112-ai-fab-polish';
 // Pre-cached app shell. Keep install small; guide-assets images are cached
 // at runtime via cache-first fetch strategy so first install stays fast.
 const ASSETS=['/','/index.html','/styles.css','/tactical-2027.css','/tactical-hud-fx.js','/manifest.json','/rc-logo.webp',

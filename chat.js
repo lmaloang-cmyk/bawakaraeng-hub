@@ -4,9 +4,14 @@
   var curCh='ai';var _open=false;var _poll=null;var _lastSig='';
 
   try{var css=`
-  .chat-fab{position:fixed;right:16px;bottom:88px;z-index:60;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#2b6fff,#08a35f);color:#fff;border:none;box-shadow:0 8px 20px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
-  .chat-fab:active{transform:scale(.94)}
-  .admin-fab{bottom:150px !important}
+  .chat-fab{position:fixed;right:0;bottom:84px;z-index:60;height:40px;padding:0 10px 0 9px;border-radius:14px 0 0 14px;background:linear-gradient(135deg,#1d56d8,#088f59);color:#fff;border:1px solid rgba(255,255,255,.28);border-right:none;box-shadow:-4px 6px 18px rgba(0,0,0,.28);display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:transform .22s ease,opacity .22s ease,box-shadow .2s ease}
+  .chat-fab svg{width:18px;height:18px;flex:none;display:block}
+  .chat-fab-lbl{font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1;text-transform:uppercase}
+  .chat-fab-dot{width:6px;height:6px;border-radius:50%;background:#7cffb2;box-shadow:0 0 6px #7cffb2;flex:none}
+  .chat-fab.is-tucked{transform:translateX(44%);opacity:.42}
+  .chat-fab:hover,.chat-fab:focus-visible{transform:translateX(0);opacity:1}
+  .chat-fab:active{transform:scale(.95)}
+  .admin-fab{bottom:134px !important}
   .chatwrap{position:fixed;inset:0;z-index:9998;display:none;flex-direction:column;background:#f4f6fb;max-width:460px;margin:0 auto}
   html.dark .chatwrap{background:#0c1526}
   .chat-head{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:linear-gradient(135deg,#2b6fff,#08a35f);color:#fff;font-size:16px;font-weight:800}
@@ -245,7 +250,17 @@
 
   function _build(){
     if(document.getElementById('chatFab'))return;
-    var fab=document.createElement('button');fab.id='chatFab';fab.className='chat-fab';fab.title='AI Pendamping & Obrolan';fab.setAttribute('aria-label','Buka AI Pendamping');fab.innerHTML='✦';fab.setAttribute('onclick','openChat()');document.body.appendChild(fab);
+    var fab=document.createElement('button');fab.id='chatFab';fab.className='chat-fab';fab.title='AI Pendamping & Obrolan';fab.setAttribute('aria-label','Buka AI Pendamping');
+    fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7A2.5 2.5 0 0 1 16.5 16H11l-4 3.5V16H7.5A2.5 2.5 0 0 1 5 13.5v-7Z"/><path d="M12 7.2 12.8 9.2 14.8 10 12.8 10.8 12 12.8 11.2 10.8 9.2 10 11.2 9.2 12 7.2Z" fill="currentColor" stroke="none"/></svg><span class="chat-fab-lbl">AI</span><i class="chat-fab-dot" aria-hidden="true"></i>';
+    fab.setAttribute('onclick','openChat()');document.body.appendChild(fab);
+    /* Auto-tuck ke pinggir layar saat scroll agar tidak menghalangi teks yang sedang dibaca */
+    var _tuckT=null;
+    function _onScroll(){
+      fab.classList.add('is-tucked');
+      clearTimeout(_tuckT);
+      _tuckT=setTimeout(function(){fab.classList.remove('is-tucked');},700);
+    }
+    window.addEventListener('scroll',_onScroll,{passive:true});
     var w=document.createElement('div');w.id='chatWrap';w.className='chatwrap';
     w.innerHTML=`<div class='chat-head'><b>✦ Pendamping Bawakaraeng</b><span class='chat-x' onclick='closeChat()'>✕</span></div><div class='chat-tabs' id='chatTabs'></div><div class='chat-body' id='chatBody'></div><div class='chat-foot'><button class='chat-who' id='chatWho' onclick='chatName()'>👤 <span id='chatWhoName'></span> ✎ ganti nama</button><div class='chat-input-row'><textarea id='chatInput' class='chat-input' rows='1' placeholder='Tanya tentang Bawakaraeng…'></textarea><button class='chat-send' onclick='sendMsg()'>➤</button></div></div>`;
     document.body.appendChild(w);
