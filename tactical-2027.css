@@ -697,6 +697,12 @@ header {
   font-family: var(--tac-mono) !important;
 }
 .support-fab {
+  flex: 0 0 64px !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  height: 64px !important;
+  aspect-ratio: 1 / 1;
+  padding: 0 !important;
   background: linear-gradient(145deg, #103224, #081b13) !important;
   border: 2px solid var(--tac-green) !important;
   box-shadow: 0 0 0 4px #070b0f, 0 0 22px rgba(56, 242, 138, 0.35) !important;
@@ -704,8 +710,97 @@ header {
 .support-fab small {
   font-family: var(--tac-mono) !important;
   color: var(--tac-green) !important;
-  letter-spacing: 0.06em !important;
+  letter-spacing: 0.1em !important;
   text-transform: uppercase;
+}
+
+/* Profil: Topographic Ranger ID Card (menggantikan ilustrasi gunung/bulan di mode Tactical Gear) */
+#profil .phead {
+  background-color: #091117 !important;
+  background-image:
+    radial-gradient(circle at 50% 28%, rgba(56, 242, 138, 0.16) 0%, rgba(56, 242, 138, 0.04) 36%, transparent 66%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 260'%3E%3Cg fill='none' stroke='%2338f28a' stroke-width='1' opacity='0.14'%3E%3Cpath d='M-20 48 C60 12 135 88 220 52 C300 18 355 72 440 42'/%3E%3Cpath d='M-20 92 C72 50 148 128 232 90 C312 54 366 108 440 82'/%3E%3Cpath d='M-20 138 C82 96 156 168 244 134 C320 104 374 152 440 128'/%3E%3Cpath d='M-20 186 C86 146 168 212 256 180 C330 152 382 198 440 176'/%3E%3Cpath d='M-20 232 C92 196 176 252 268 224 C342 202 390 236 440 218'/%3E%3Cellipse cx='336' cy='72' rx='54' ry='28'/%3E%3Cellipse cx='336' cy='72' rx='30' ry='15'/%3E%3Cellipse cx='88' cy='188' rx='66' ry='30'/%3E%3Cellipse cx='88' cy='188' rx='36' ry='15'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(155deg, #0e1921 0%, #081016 58%, #0a1b17 100%) !important;
+  background-size: auto, cover, auto !important;
+  background-position: center, center, center !important;
+  border: 1px solid var(--tac-line-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(56, 242, 138, 0.16), 0 14px 32px rgba(0, 0, 0, 0.65) !important;
+}
+#profil .phead::before {
+  content: 'RCS.CBS // FIELD ID' !important;
+  position: absolute !important;
+  top: 12px !important;
+  left: 14px !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: auto !important;
+  background: rgba(56, 242, 138, 0.1) !important;
+  border: 1px solid rgba(56, 242, 138, 0.38) !important;
+  border-radius: 4px !important;
+  padding: 2px 7px !important;
+  font-family: var(--tac-mono) !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em !important;
+  color: var(--tac-green) !important;
+  clip-path: none !important;
+  opacity: 0.92 !important;
+  z-index: 3 !important;
+}
+#profil .phead::after {
+  content: '' !important;
+  inset: 0 !important;
+  background:
+    linear-gradient(to right, var(--tac-green) 2px, transparent 2px) 10px 10px / 12px 12px no-repeat,
+    linear-gradient(to bottom, var(--tac-green) 2px, transparent 2px) 10px 10px / 12px 12px no-repeat,
+    linear-gradient(to left, var(--tac-green) 2px, transparent 2px) calc(100% - 10px) 10px / 12px 12px no-repeat,
+    linear-gradient(to bottom, var(--tac-green) 2px, transparent 2px) calc(100% - 10px) 10px / 12px 12px no-repeat,
+    linear-gradient(to right, var(--tac-green) 2px, transparent 2px) 10px calc(100% - 10px) / 12px 12px no-repeat,
+    linear-gradient(to top, var(--tac-green) 2px, transparent 2px) 10px calc(100% - 10px) / 12px 12px no-repeat,
+    linear-gradient(to left, var(--tac-green) 2px, transparent 2px) calc(100% - 10px) calc(100% - 10px) / 12px 12px no-repeat,
+    linear-gradient(to top, var(--tac-green) 2px, transparent 2px) calc(100% - 10px) calc(100% - 10px) / 12px 12px no-repeat !important;
+  opacity: 0.6 !important;
+  pointer-events: none !important;
+}
+#profil .phead .pav {
+  background: #0a141a !important;
+  border: 2.5px solid var(--tac-green) !important;
+  box-shadow: 0 0 0 5px rgba(56, 242, 138, 0.12), 0 8px 22px rgba(0, 0, 0, 0.55) !important;
+}
+#profil .phead .pav::before {
+  background: transparent !important;
+  border: 1px dashed rgba(56, 242, 138, 0.4) !important;
+}
+#profil .phead h2 {
+  font-family: var(--tac-mono) !important;
+  letter-spacing: 0.04em !important;
+  color: #f0fff5 !important;
+  text-shadow: 0 0 14px rgba(56, 242, 138, 0.25) !important;
+}
+#profil .phead .lv {
+  font-family: var(--tac-mono) !important;
+  background: rgba(56, 242, 138, 0.1) !important;
+  border: 1px solid rgba(56, 242, 138, 0.42) !important;
+  color: #d6ffea !important;
+  letter-spacing: 0.04em !important;
+}
+#profil .pstat,
+#profil .plist,
+html.dark #profil .pstat,
+html.dark #profil .plist {
+  background: var(--tac-panel) !important;
+  border: 1px solid var(--tac-line) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5) !important;
+}
+#profil .pstat b {
+  font-family: var(--tac-mono) !important;
+  color: #f0fff5 !important;
+}
+#profil .pstat small {
+  color: var(--tac-sub) !important;
 }
 .admin-fab {
   background: linear-gradient(145deg, rgba(36, 26, 9, 0.96), rgba(16, 12, 6, 0.96)) !important;
