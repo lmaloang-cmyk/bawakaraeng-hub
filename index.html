@@ -3153,9 +3153,9 @@ function adminDelX(k,ref,cloud){if(!confirm('Hapus item ini?'))return;if(cloud){
 <script src="sos.js"></script>
 <script src="ops.js"></script>
 <script src="push.js"></script>
-<script src="minisearch.min.js"></script>
-<script src="ai-rag.js"></script>
-<script src="chat.js"></script>
+<script src="minisearch.min.js" defer></script>
+<script src="ai-rag.js" defer></script>
+<script src="chat.js" defer></script>
 <script src="hike.js"></script>
 <script src="lens-extras.js" defer></script>
 <script>function openSupportHub(){document.getElementById('sheetBody').innerHTML='<div style="text-align:center;padding:4px 0 8px"><div style="font-size:38px">����</div><h2 style="margin:4px 0 5px">Dukung Gunung</h2><p style="margin:0;color:#667;font-size:13px">Pilih kontribusimu untuk konservasi Bawakaraeng.</p></div><button class="btn" style="background:linear-gradient(135deg,#26705a,#0f8765);color:#fff;margin-top:12px" onclick="closeSheet();go(\'adopsi\')">🌱 Adopsi Pohon <small style="opacity:.8">· Rawat hutan</small></button><button class="btn" style="background:linear-gradient(135deg,#d58b21,#b96a16);color:#fff;margin-top:9px" onclick="closeSheet();go(\'donasi\')">💛 Donasi Konservasi <small style="opacity:.8">· Dukung aksi lapangan</small></button><button class="btn" style="margin-top:9px;background:#e8f3ee;color:#1f6a4d;border:1px solid #cfe3d8;box-shadow:none" onclick="closeSheet();go(\'adopsi\')">📜 Unduh sertifikat adopsi</button>';openSheet();}function openTrackingHub(){var html='<div style="text-align:center;padding:4px 0 8px"><div style="width:64px;height:64px;margin:0 auto 10px;border-radius:20px;background:linear-gradient(135deg,#12b6c9,#1a5fb4);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 10px 24px rgba(26,95,180,.35);position:relative">📡<span style="position:absolute;top:-6px;right:-6px;background:#e01e46;color:#fff;font-size:8.5px;font-weight:900;padding:2px 7px;border-radius:999px;letter-spacing:.5px">LIVE</span></div><h2 style="margin:4px 0 5px">Live Tracking</h2><p style="margin:0;color:#667;font-size:13px">Bagikan lokasi real-time ke keluarga saat pendakian.</p></div><div id="trackingContent"><button class="btn" style="background:linear-gradient(135deg,#1a5fb4,#2d7ed4);color:#fff;margin-top:12px" onclick="trackingCreateSession()">📍 Buat Sesi Lacak Baru</button><p style="text-align:center;font-size:11px;color:#888;margin-top:8px">Posisi dikirim otomatis tiap ±20 detik selama sesi aktif</p></div>';document.getElementById('sheetBody').innerHTML=html;openSheet();}

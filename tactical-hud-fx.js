@@ -79,30 +79,34 @@
 
     if (!ctx || REDUCED) return;
 
-    var W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = 0, H = 0, dpr = Math.min(1.5, window.devicePixelRatio || 1);
     var drops = [], motes = [], mist = [], flash = 0, lastFlash = 0;
 
     function resize() {
       var r = hero.getBoundingClientRect();
       W = Math.max(1, Math.round(r.width));
       H = Math.max(1, Math.round(r.height));
-      cvs.width = W * dpr;
-      cvs.height = H * dpr;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function seed() {
+      var compact = (W && W < 480);
+      var nDrops = compact ? 38 : 56;
+      var nMotes = compact ? 18 : 24;
+      var nMist = compact ? 4 : 5;
       drops = [];
-      for (var i = 0; i < 62; i++) {
-        drops.push({ x: Math.random() * 600, y: Math.random() * 320, l: 10 + Math.random() * 14, v: 5.5 + Math.random() * 4.5, a: 0.18 + Math.random() * 0.34 });
+      for (var i = 0; i < nDrops; i++) {
+        drops.push({ x: Math.random() * 600, y: Math.random() * 320, l: 10 + Math.random() * 14, v: 6.5 + Math.random() * 5, a: 0.18 + Math.random() * 0.34 });
       }
       motes = [];
-      for (var j = 0; j < 26; j++) {
-        motes.push({ x: Math.random() * 600, y: Math.random() * 320, r: 0.8 + Math.random() * 1.6, vx: 0.12 + Math.random() * 0.28, vy: -0.08 - Math.random() * 0.18, a: 0.16 + Math.random() * 0.36 });
+      for (var j = 0; j < nMotes; j++) {
+        motes.push({ x: Math.random() * 600, y: Math.random() * 320, r: 0.8 + Math.random() * 1.6, vx: 0.16 + Math.random() * 0.32, vy: -0.1 - Math.random() * 0.2, a: 0.16 + Math.random() * 0.36 });
       }
       mist = [];
-      for (var k = 0; k < 5; k++) {
-        mist.push({ x: Math.random() * 520, y: 0.35 + k * 0.13, w: 150 + Math.random() * 120, v: 0.2 + Math.random() * 0.22, a: 0.06 + Math.random() * 0.07 });
+      for (var k = 0; k < nMist; k++) {
+        mist.push({ x: Math.random() * 520, y: 0.35 + k * 0.14, w: 150 + Math.random() * 120, v: 0.25 + Math.random() * 0.26, a: 0.06 + Math.random() * 0.07 });
       }
     }
 
@@ -110,9 +114,35 @@
     seed();
     window.addEventListener('resize', resize);
 
-    var raf = 0;
+    /* Hemat baterai HP: jeda total RAF & animasi radar saat hero tidak tampak / tab tersembunyi,
+       serta batasi render kanvas ke ~24 FPS (42ms) agar CPU/GPU tetap dingin di lapangan. */
+    var raf = 0, lastDraw = 0, heroVisible = true;
+    var FRAME_MS = 42;
+
+    function isActive() {
+      return !document.hidden && heroVisible && hero.offsetParent !== null;
+    }
+
+    function syncRunState() {
+      if (isActive()) {
+        hero.classList.remove('tac-paused');
+        if (!raf) raf = requestAnimationFrame(frame);
+      } else {
+        hero.classList.add('tac-paused');
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      }
+    }
+
     function frame(ts) {
-      if (document.hidden) { raf = requestAnimationFrame(frame); return; }
+      if (!isActive()) {
+        hero.classList.add('tac-paused');
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+      if (lastDraw && (ts - lastDraw) < FRAME_MS) return;
+      lastDraw = ts;
+
       ctx.clearRect(0, 0, W, H);
 
       /* subtle scan sweep bar */
@@ -137,14 +167,14 @@
           ctx.lineTo(d.x + d.l * 0.22, d.y - d.l);
           ctx.stroke();
         }
-        if (mode === 'storm' && ts - lastFlash > 4200 && Math.random() < 0.015) {
+        if (mode === 'storm' && ts - lastFlash > 4200 && Math.random() < 0.025) {
           flash = 0.28;
           lastFlash = ts;
         }
         if (flash > 0.01) {
           ctx.fillStyle = 'rgba(200,255,230,' + flash.toFixed(3) + ')';
           ctx.fillRect(0, 0, W, H);
-          flash *= 0.84;
+          flash *= 0.8;
         }
       } else if (mode === 'fog') {
         for (var k = 0; k < mist.length; k++) {
@@ -172,9 +202,18 @@
           ctx.fill();
         }
       }
-      raf = requestAnimationFrame(frame);
     }
-    raf = requestAnimationFrame(frame);
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      try {
+        new IntersectionObserver(function (entries) {
+          heroVisible = !!(entries && entries[0] && entries[0].isIntersecting);
+          syncRunState();
+        }, { threshold: 0.05 }).observe(hero);
+      } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', syncRunState);
+    syncRunState();
   }
 
   function isClassic() {

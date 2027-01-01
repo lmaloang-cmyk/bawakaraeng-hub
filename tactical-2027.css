@@ -548,6 +548,9 @@ header {
 @media (prefers-reduced-motion: reduce) {
   .tac-radar { animation: none; }
 }
+.herox.tac-paused .tac-radar {
+  animation-play-state: paused !important;
+}
 
 .hx-top, .hx-body {
   position: relative;
