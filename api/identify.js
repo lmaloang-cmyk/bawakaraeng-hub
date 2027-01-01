@@ -31,11 +31,15 @@ export default async function handler(req, res) {
   const prompt = 'Identifikasi kemungkinan spesies pada foto ini. Balas HANYA JSON dengan kunci berikut: name (nama umum Bahasa Indonesia), scientific (nama ilmiah bila ada), category (salah satu: Flora, Fauna, Batuan, Lainnya), confidence (Tinggi, Sedang, atau Rendah), description (2-3 kalimat ciri utama & habitat di Bawakaraeng), danger (peringatan bila beracun/berbisa/dilindungi/berbahaya, string kosong bila tidak ada), tips (saran pengamatan aman singkat), alternates (array maksimal 3 nama alternatif bila ragu). Jangan tambahkan teks di luar JSON.';
 
   try {
-    const genBody = JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
-    });
+    const buildGenBody = function (gm) {
+      const cfg = { temperature: 0.2, maxOutputTokens: 2048, responseMimeType: 'application/json' };
+      if (/gemini-2\.5/i.test(gm)) cfg.thinkingConfig = { thinkingBudget: 0 };
+      return JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
+        generationConfig: cfg
+      });
+    };
     // Coba model utama, lalu model cadangan bila Gemini sibuk/overload (502/503/429/high demand).
     const preferOpenAI = (!!openaiKey || !!openaiKey2) && String(process.env.AI_PROVIDER || '').toLowerCase() === 'openai';
     const models = (!key || preferOpenAI) ? [] : ((modelFallback && modelFallback !== model) ? [model, modelFallback] : [model, model]);
@@ -49,7 +53,7 @@ export default async function handler(req, res) {
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: genBody,
+          body: buildGenBody(models[i]),
           signal: AbortSignal.timeout(9_000)
         });
         const d = await r.json().catch(() => ({}));
@@ -92,7 +96,7 @@ export default async function handler(req, res) {
     if ((!out || typeof out !== 'object') && preferOpenAI && key) {
       try {
         const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: genBody, signal: AbortSignal.timeout(9_000) });
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: buildGenBody(model), signal: AbortSignal.timeout(9_000) });
         const d = await r.json().catch(() => ({}));
         if (r.ok) {
           const cand = d && d.candidates && d.candidates[0];
