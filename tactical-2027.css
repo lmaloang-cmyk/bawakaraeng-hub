@@ -230,21 +230,27 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 2px rgba(56, 242, 138, 0.18) !important;
 }
 
+/* Sembunyikan tombol Dark/Light bawaan saat Tactical Gear aktif (hanya muncul di mode Classic) */
+#themeBtn {
+  display: none !important;
+}
+
 /* Navigasi Bawah = Armored Tactical Dock */
-nav.bnav, .bnav, .nav-bottom {
+nav.bnav, .bnav, .nav-bottom, .nav {
   background: rgba(9, 14, 19, 0.96) !important;
   border-top: 1px solid var(--tac-line-strong) !important;
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.72) !important;
   backdrop-filter: blur(12px);
 }
-nav.bnav button, .bnav button {
+nav.bnav button, .bnav button, .nav .tab {
   font-family: var(--tac-mono) !important;
   color: var(--tac-sub) !important;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-nav.bnav button.active, .bnav button.active {
+nav.bnav button.active, .bnav button.active, .nav .tab.on {
   color: var(--tac-green) !important;
+  background: rgba(56, 242, 138, 0.12) !important;
   text-shadow: 0 0 10px rgba(56, 242, 138, 0.45);
 }
 

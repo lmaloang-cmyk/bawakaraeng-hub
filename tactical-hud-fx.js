@@ -280,7 +280,7 @@
         '<span class="rm-ic">' + gearSvg + '</span>' +
         '<span class="rm-meta">' +
           '<span class="rm-title"><i class="rm-led"></i>Rangers Mode</span>' +
-          '<span class="rm-sub">Tema tampilan · Ketuk untuk ubah</span>' +
+          '<span class="rm-sub">' + (classic ? 'Classic · Ketuk ganti' : 'Aktif · Ketuk ganti') + '</span>' +
         '</span>' +
       '</span>' +
       '<span class="rm-rail" aria-hidden="true">' +
